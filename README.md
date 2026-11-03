@@ -4,6 +4,10 @@
 
 界面继续使用 C# WPF / .NET 10；图像算法、相机取帧和特征比较使用 C++ DLL，链接本机的 `D:\opencv\5.0.0\opencv`。新项目已移除全部 OpenCvSharp 包引用。
 
+## 界面预览
+
+![数字孪生工业自动化平台：识别与分拣系统界面](docs/images/app-overview.png)
+
 ## 打开和运行
 
 用 Visual Studio 打开根目录的 `DigitalTwinIndustrialAutomationPlatform.NativeWpf.sln`，选择 `Debug | x64` 或 `Release | x64`。将 `DigitalTwinIndustrialAutomationPlatform.Wpf` 设为启动项目，按 F5。
