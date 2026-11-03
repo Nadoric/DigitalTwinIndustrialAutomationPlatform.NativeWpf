@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="UserMacros">
+    <OpenCvRoot Condition="'$(OpenCvRoot)' == ''">D:\opencv\5.0.0\opencv</OpenCvRoot>
+    <OpenCvSuffix Condition="'$(Configuration)' == 'Debug'">d</OpenCvSuffix>
+    <OpenCvSuffix Condition="'$(Configuration)' != 'Debug'"></OpenCvSuffix>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ExternalIncludePath>$(OpenCvRoot)\build\include;$(ExternalIncludePath)</ExternalIncludePath>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- 保留项目自身的诊断；图像库头文件按外部开发包管理，不对其模板实现重复执行代码分析。 -->
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
+      <DisableAnalyzeExternal>true</DisableAnalyzeExternal>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(OpenCvRoot)\build\x64\vc16\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>opencv_world500$(OpenCvSuffix).lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+</Project>

@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.11.12324.101 stable
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DigitalTwinIndustrialAutomationPlatform", "Wpf\DigitalTwinIndustrialAutomationPlatform.csproj", "{A86A258B-AC23-46D5-995E-8C24F2BED632}"
+	ProjectSection(ProjectDependencies) = postProject
+		{E4AAFE64-2EF6-4783-92DA-6492C2A42455} = {E4AAFE64-2EF6-4783-92DA-6492C2A42455}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DigitalTwin.Vision.Native", "Native\DigitalTwin.Vision.Native.vcxproj", "{E4AAFE64-2EF6-4783-92DA-6492C2A42455}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A86A258B-AC23-46D5-995E-8C24F2BED632}.Debug|x64.ActiveCfg = Debug|x64
+		{A86A258B-AC23-46D5-995E-8C24F2BED632}.Debug|x64.Build.0 = Debug|x64
+		{A86A258B-AC23-46D5-995E-8C24F2BED632}.Release|x64.ActiveCfg = Release|x64
+		{A86A258B-AC23-46D5-995E-8C24F2BED632}.Release|x64.Build.0 = Release|x64
+		{E4AAFE64-2EF6-4783-92DA-6492C2A42455}.Debug|x64.ActiveCfg = Debug|x64
+		{E4AAFE64-2EF6-4783-92DA-6492C2A42455}.Debug|x64.Build.0 = Debug|x64
+		{E4AAFE64-2EF6-4783-92DA-6492C2A42455}.Release|x64.ActiveCfg = Release|x64
+		{E4AAFE64-2EF6-4783-92DA-6492C2A42455}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

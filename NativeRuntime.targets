@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <OpenCvRoot Condition="'$(OpenCvRoot)' == ''">D:\opencv\5.0.0\opencv</OpenCvRoot>
+    <NativeOutputDirectory>$(MSBuildThisFileDirectory)artifacts\native\$(Configuration)\</NativeOutputDirectory>
+    <OpenCvRuntimeSuffix Condition="'$(Configuration)' == 'Debug'">d</OpenCvRuntimeSuffix>
+    <NativeBuiltBySolution Condition="'$(BuildingInsideVisualStudio)' == 'true' Or '$(BuildingSolutionFile)' == 'true'">true</NativeBuiltBySolution>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(NativeOutputDirectory)DigitalTwin.Vision.Native.dll;$(NativeOutputDirectory)opencv_world500$(OpenCvRuntimeSuffix).dll;$(NativeOutputDirectory)opencv_videoio_ffmpeg500_64.dll"
+          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="BuildNativeVision" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Condition="'$(SkipNativeBuild)' != 'true' And '$(NativeBuiltBySolution)' != 'true'"
+          UseUtf8Encoding="Always" StdOutEncoding="UTF-8" StdErrEncoding="UTF-8"
+          Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)BuildNative.ps1&quot; -Configuration &quot;$(Configuration)&quot; -OpenCvRoot &quot;$(OpenCvRoot)&quot;" />
+    <Error Condition="!Exists('$(NativeOutputDirectory)DigitalTwin.Vision.Native.dll')" Text="Native DLL missing; run BuildNative.ps1 for $(Configuration)." />
+  </Target>
+</Project>

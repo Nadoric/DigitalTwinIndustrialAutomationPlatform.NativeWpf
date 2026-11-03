@@ -1,0 +1,194 @@
+[
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\.gitignore",
+    "Hash": "DD2618117160FFF9021DCFCE59671838284E77686E5D5940196A6D924645B7C3"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\App.xaml",
+    "Hash": "33B9AE5C68F625BC45AA81A3B165BF9D5C79B685C77345DEBFBE2C71D04E65B1"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\App.xaml.cs",
+    "Hash": "CD68DD2C644EC044324A81110F6EE60CCF737B8ABE6D209F40E21C5184B5A70A"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\AssemblyInfo.cs",
+    "Hash": "0AC596DF13AAC629A714FD9ECD7B49D53A2DB8F788524DB8783925BCDADF8817"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\CAMERA_SUPPORT.md",
+    "Hash": "BA2D0B16CE72C1ECED423A62966A3EC6AE96D6B4B2F475D0D7A552AF0BA7D11B"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\DigitalTwinIndustrialAutomationPlatform.csproj",
+    "Hash": "3557AAAE88D6414314E8CB5DCC4D018FE635F80D5301E84E183CB9A68A120B5E"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\DigitalTwinIndustrialAutomationPlatform.csproj.user",
+    "Hash": "BDD5DA952A2811C6EEEA202B88F945AAB7C46449DDC205949846EA669FA6B05E"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\DigitalTwinIndustrialAutomationPlatform.slnx",
+    "Hash": "D38BD59AF8283909649E20776B9460AC5AF3B3F5CE10C639DFD6CDB0E1DA8B77"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\MainWindow.Cameras.cs",
+    "Hash": "48547CE28B686CC07780402731A1CE500ACEC59AA3E2B5589589D947C4D5FB8F"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\MainWindow.Commands.cs",
+    "Hash": "4F9E54EE3FD6ACC47DBC6F454D143D85F819EB3139CF007A3F0367F15A8EEE25"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\MainWindow.Modules.cs",
+    "Hash": "19B486863ADF9FD666BC3077B4088C0F18A9B5A271F2C6AE22C337C579EF5832"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\MainWindow.Navigation.cs",
+    "Hash": "FBF7B37FA232BC99D4BBE21E436844995CEFEB625556D805D49E53459DF1362D"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\MainWindow.Recognition.cs",
+    "Hash": "885778DA051AAC447484393E5E18A883ACCFEBCB7E9A8A4F7080BB9180056F60"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\MainWindow.Settings.cs",
+    "Hash": "FD97C2A51F4887F953C64D5B9522009C7646C5D0CCCC8452F9382357EBCACF6A"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\MainWindow.xaml",
+    "Hash": "921B33A0DC3569163AAC44508A32270823077A6CFE890F0127FF4BB95D959ED3"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\MainWindow.xaml.cs",
+    "Hash": "089D11474FDDC06EB369D76C3D54999A0AA5A9AA86BCF8973B6AC1480BC70A9E"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\MODULE_EXTENSION_GUIDE.md",
+    "Hash": "56D494F8D9E5B68A74AA0F04C3B5DFD56AE5D950781D8B7D7C5CDF1969943277"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Publish.cmd",
+    "Hash": "EFFE93E74C09950A16589042E5C7DE89E05D8BD45C4143CACF8B9282C6A9A706"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Publish.ps1",
+    "Hash": "AA62EE5E9CD0B0972C65C1DE2908AD1CE850F3BF81AFAC6288BBEA3069C6CB34"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\README_OpenCvSharp.md",
+    "Hash": "DF9613253DB4A26D0C251AC885A83ED5C5250E67A9028C5E89E75775218C1081"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\ROBOT_PROTOCOL.md",
+    "Hash": "755E40E45BFD95F8149D6908EDC93548C17D4053C6DF6BC6067D4A706DEDB0B8"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\UiCommands.cs",
+    "Hash": "FE15459607DD4E9AB0259AE80FBCE20ABE4DBA03618F0696C99AA854BDB0B9AA"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Assets\\PlatformIcon.ico",
+    "Hash": "CE28A81EAD3FBD01C5B3CE75F208A28C8F0C59CDC5FA916A3DDB9BCE22E586DF"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Assets\\PlatformIcon.png",
+    "Hash": "15E385BC205D70507E7A63F31A01D8242AD63ACF333DD578A61B518D7B2CA6D2"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Assets\\PlatformIcon.svg",
+    "Hash": "D76655E0D57F68B58827D48F4FDF81EAB271FD1E039AD7E4F6809BE6C89DFF79"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Cameras\\CameraCaptureFactory.cs",
+    "Hash": "16675BBF35C15367B772898E6F4CD4A9E64099F41B637FBEFB63EDE31211DA45"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Cameras\\CameraDeviceInfo.cs",
+    "Hash": "5602C55D7CBB82A738C1C82F5033690E751460E7984B076F55F00EAABFD8433D"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Cameras\\CameraDiscovery.cs",
+    "Hash": "13F12F6189A1BB41D3FD060138B7105FA872E8ACE2B59FC51A740B3A6DE3DA06"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Cameras\\DirectShowCameraEnumerator.cs",
+    "Hash": "4EFC98A58586352FE5AD71ABC31ECCF77B71AAC17C0A77B7084763C52CC1485A"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Models\\AppModels.cs",
+    "Hash": "3BBE243A4DEF50ED3424BC883F5FB2A98D47EABA9902078FA1F59517F5FC7431"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Platform\\ModuleDefinition.cs",
+    "Hash": "3B26C612AFCD0EB95796C35EB4ED82C99DF9A7751FF49F17324B50EBD69078CC"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Platform\\PlatformInfo.cs",
+    "Hash": "4B62196346C1DA4BC1487F20B6D0C3F011EDEC18BCCEFEA9872C20F51CA03559"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Recognition\\AutomaticRecognition.cs",
+    "Hash": "24E933576721AC04D845DCAD74F58AB608E4DF992B8EDAB38FAF782C5197A0FE"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Recognition\\ProductModels.cs",
+    "Hash": "39CDE3D34D1779663CBA80C0F1F9034CB124F70C694D0D29A30B34AA6093419F"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Recognition\\ProductPipeline.cs",
+    "Hash": "08EAC2726A8171193565B057239A2FDB9149565E28181E0F5C3F4E53718CE48D"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Recognition\\ProductStore.cs",
+    "Hash": "16EF58E31C1E18F1DFC073B46A3B523D9A0F587DD31B43C8279EC00F3F9ED77A"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Recognition\\TcpRobotClient.cs",
+    "Hash": "A927FFAC689903F3C34595CA31CFDCC1D3276A20AA54D7F27A61B13CE4E8D420"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Services\\ImageAlgorithms.cs",
+    "Hash": "510C44CC7D195AD978A0BA3F8C7CE0B7BC53D6EB175F89EA654699C5B76388A5"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Services\\ImageProcessor.cs",
+    "Hash": "7283633ECE7EA1BCA5DFB931F3D3B30CADB69072C32E7156A973459CB25F333C"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Services\\OpenCvImageService.cs",
+    "Hash": "CC84009DA71AFE5089EBBE4360F49A8485C73DA6BC5722AA1D7A9AC0727283B9"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Services\\ShutdownCoordinator.cs",
+    "Hash": "20B69E376EECD9BC23D970B0D6A11AAEED1DF12D336351C7B2786C3C53A53934"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\tests\\Program.cs",
+    "Hash": "359770B485DBAE1609FCCC7F5AF1CC41EC0915BC945B6E8A731E996DA59E072F"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\tests\\Verify.csproj",
+    "Hash": "C14F297D3FBE150FBCD3271C18490DE3573EBF8371180DA14F5D461F8C5782B4"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\tools\\generate_platform_icon.py",
+    "Hash": "2B79645C4D3258ABB3311D218B96C8468107844789717343755A1897A9CC01F9"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\tools\\robot_tcp_simulator.py",
+    "Hash": "E08B0F5C3310956EB9EAFCEA3A25E164DB5E0AC0D3E4F6EF102E4B35A5C9288C"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Views\\CameraConnectionWindow.cs",
+    "Hash": "27B33CF19D87954399AED75650838CF4DAAD829294261390FCC85DA13C672ED9"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Views\\ProcessingSettingsWindow.cs",
+    "Hash": "84B2D7CDE976A6E1AD7221C9304E84AE9C5CC03526C22D58C831A2FBE186E382"
+  },
+  {
+    "Path": "D:\\WorkSpace\\WPF\\DigitalTwinIndustrialAutomationPlatform\\Views\\SettingsEditor.cs",
+    "Hash": "C99A39F3A8BBB2E1C7A582020F56792AE0EB786E3CC2C0A0C3AE54F3D573FB1B"
+  }
+]

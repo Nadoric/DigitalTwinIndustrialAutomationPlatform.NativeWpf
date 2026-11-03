@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+artifacts/
+publish/
+__pycache__/
+*.user
+*.suo
+*_wpftmp.csproj
