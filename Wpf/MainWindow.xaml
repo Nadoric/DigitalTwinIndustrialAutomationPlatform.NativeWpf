@@ -164,17 +164,8 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="192" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <Border Background="#172338">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Margin="18,24,18,20">
-                        <StackPanel Orientation="Horizontal">
-                            <Image Source="/DigitalTwinIndustrialAutomationPlatform.NativeWpf;component/Assets/PlatformIcon.png" Width="34" Height="34" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="平台图标" />
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="数字孪生" Foreground="#E2E8F0" FontSize="15" FontWeight="Bold" />
-                                <TextBlock Text="工业自动化控制平台" Foreground="#7890AF" FontSize="11" Margin="0,6,0,0" />
-                            </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
                     <TextBlock DockPanel.Dock="Bottom" Text="统一平台 · 模块应用" Foreground="#6F85A4" FontSize="11" Margin="22,16,0,22" />
-                    <StackPanel x:Name="NavigationPanel">
+                    <StackPanel x:Name="NavigationPanel" Margin="0,16,0,0">
                         <RadioButton x:Name="HomeNavigation" Style="{StaticResource NavigationItem}" GroupName="MainNavigation" Tag="Home" Click="Navigation_Click" AutomationProperties.Name="首页">
                             <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,12,0" VerticalAlignment="Center" /><TextBlock Text="首页" /></StackPanel>
                         </RadioButton>
