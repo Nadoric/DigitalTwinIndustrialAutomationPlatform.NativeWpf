@@ -1,0 +1,46 @@
+{
+  "GeneratedAt": "2026-11-15T14:41:06.8819287+08:00",
+  "OpenCvVersion": "5.0.0",
+  "AreaTolerancePercent": 5,
+  "PerimeterTolerancePercent": 5,
+  "Products": [
+    {
+      "Name": "\u6D4B\u8BD5\u4EA7\u54C1A_\u5706\u5F62\u8F74\u5957",
+      "Id": "75802311-6e0d-45db-b1d0-136aaa00f038",
+      "Area": 3528,
+      "Perimeter": 225.13708209991455,
+      "Width": 320,
+      "Height": 240,
+      "Status": "Recognized",
+      "TwinKind": "Disc",
+      "RecommendedBin": "A",
+      "Directory": "products\\product_\u6D4B\u8BD5\u4EA7\u54C1A_\u5706\u76D8_758023116e0d45dbb1d0136aaa00f038"
+    },
+    {
+      "Name": "\u6D4B\u8BD5\u4EA7\u54C1B_\u77E9\u5F62\u58F3\u4F53",
+      "Id": "e99afec6-bcba-4d6d-a410-554033846177",
+      "Area": 4680,
+      "Perimeter": 284,
+      "Width": 320,
+      "Height": 240,
+      "Status": "Recognized",
+      "TwinKind": "Block",
+      "RecommendedBin": "B",
+      "Directory": "products\\product_\u6D4B\u8BD5\u4EA7\u54C1B_\u65B9\u5757_e99afec6bcba4d6da410554033846177"
+    },
+    {
+      "Name": "\u6D4B\u8BD5\u4EA7\u54C1C_\u65B9\u5F62\u76D6\u677F",
+      "Id": "0a46670d-5c3e-4527-b1a2-aea2e966cc38",
+      "Area": 2500,
+      "Perimeter": 200,
+      "Width": 320,
+      "Height": 240,
+      "Status": "Recognized",
+      "TwinKind": "Plate",
+      "RecommendedBin": "C",
+      "Directory": "products\\product_\u6D4B\u8BD5\u4EA7\u54C1C_\u957F\u677F_0a46670d5c3e4527b1a2aea2e966cc38"
+    }
+  ],
+  "EmptyFrameVerified": true,
+  "PlaybackFrameCount": 34
+}

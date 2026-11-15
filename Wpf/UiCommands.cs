@@ -47,6 +47,14 @@ namespace DigitalTwinIndustrialAutomationPlatform
             Create(nameof(Sample), "采样当前帧", Key.F6);
         public static RoutedUICommand Detect { get; } =
             Create(nameof(Detect), "运行检测", Key.D, ModifierKeys.Control);
+        public static RoutedUICommand YoloDetect { get; } =
+            Create(nameof(YoloDetect), "YOLO 识别", Key.Y, ModifierKeys.Control);
+        public static RoutedUICommand YoloSettings { get; } =
+            Create(nameof(YoloSettings), "YOLO 参数");
+        public static RoutedUICommand YoloResults { get; } =
+            Create(nameof(YoloResults), "查看 YOLO 结果");
+        public static RoutedUICommand ExportYolo { get; } =
+            Create(nameof(ExportYolo), "导出 YOLO 结果");
         public static RoutedUICommand Grayscale { get; } = Create(nameof(Grayscale), "灰度图");
         public static RoutedUICommand Filter { get; } = Create(nameof(Filter), "图像滤波");
         public static RoutedUICommand Edges { get; } = Create(nameof(Edges), "边缘检测");

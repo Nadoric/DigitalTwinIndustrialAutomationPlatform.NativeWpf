@@ -198,6 +198,7 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
             double? perimeter = null;
             NativeImage? display = null;
             NativeImage? winner = null;
+            bool empty = true;
             try
             {
                 foreach (var group in profiles
@@ -209,6 +210,7 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
                     token.ThrowIfCancellationRequested();
                     sameResolution = true;
                     using var measurement = Measure(source, group.First().Recipe);
+                    empty &= measurement.Count == 0;
                     display ??= measurement.Processed.Clone();
                     if (!measurement.IsSingleTarget)
                     {
@@ -247,7 +249,7 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
                 }
 
                 display ??= source.Clone();
-                var frame = new RecognitionFrame(display, decision);
+                var frame = new RecognitionFrame(display, decision) { IsEmpty = sameResolution && empty };
                 display = null;
                 return frame;
             }
@@ -272,6 +274,7 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
     {
         public NativeImage Image { get; } = image;
         public RecognitionDecision Decision { get; } = decision;
+        public bool IsEmpty { get; init; }
 
         /// <summary>
         /// 释放当前识别帧持有的显示图像。

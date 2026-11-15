@@ -3,3 +3,6 @@
 **/obj/
 artifacts/
 *.user
+models/.export-config/
+**/__pycache__/
+*.pyc

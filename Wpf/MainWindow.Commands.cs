@@ -97,6 +97,10 @@ namespace DigitalTwinIndustrialAutomationPlatform
                 () => Idle() && _cameraTask is not null && _cameraHasFrame
             );
             Bind(UiCommands.Detect, Detect_Click, HasImage);
+            Bind(UiCommands.YoloDetect, YoloDetect_Click, HasImage);
+            Bind(UiCommands.YoloSettings, YoloSettings_Click, Paused);
+            Bind(UiCommands.YoloResults, YoloResults_Click, () => Paused() && _lastYoloReport is not null);
+            Bind(UiCommands.ExportYolo, ExportYolo_Click, () => Paused() && _lastYoloReport is not null);
             Bind(UiCommands.Grayscale, Grayscale_Click, HasImage);
             Bind(UiCommands.Filter, Filter_Click, HasImage);
             Bind(UiCommands.Edges, Edges_Click, HasImage);

@@ -2,10 +2,11 @@ using System.IO;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Channels;
 
 namespace DigitalTwinIndustrialAutomationPlatform.Recognition
 {
-    public sealed class TcpRobotClient : IDisposable
+    public class TcpRobotClient : IRobotClient
     {
         /// <summary>
         /// 为一次网络连接建立独立的生命周期状态。
@@ -14,18 +15,30 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
         /// 连接对象同时持有客户端和取消控制器，后台观察结束时统一释放资源。
         /// </remarks>
         /// <param name="client">已创建并由本连接对象管理的网络客户端。</param>
-        private sealed class Connection(TcpClient client)
+        private sealed class Connection(Stream stream, IDisposable owner)
         {
-            public TcpClient Client { get; } = client;
+            public Stream Stream { get; } = stream;
+            public IDisposable Owner { get; } = owner;
             public CancellationTokenSource Lifetime { get; } = new();
 
             public volatile bool Alive = true;
+            public Channel<string> Feedback { get; } = Channel.CreateBounded<string>(64);
         }
 
         private Connection? _connection;
         private int _disposed;
         private readonly SemaphoreSlim _writeGate = new(1, 1);
         public bool IsConnected => Volatile.Read(ref _connection)?.Alive == true;
+        public virtual string ExecutionDomain => "RobotTcp";
+        protected virtual string FeedbackSubject => "机器人";
+        protected virtual string? PreviewJpeg => null;
+        public string CompletionText => FeedbackSubject + "已完成";
+
+        public virtual Task PrepareAsync(IReadOnlyList<ProductProfile> products,
+            AutomationSettings settings, CancellationToken token)
+        {
+            return Task.CompletedTask;
+        }
 
         /// <summary>
         /// 使用当前主机、端口和超时建立新的机器人连接。
@@ -36,10 +49,15 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
         /// <param name="settings">本次操作使用的处理或运行参数。</param>
         /// <param name="token">用于中止等待或后台工作的取消令牌。</param>
         /// <returns>表示该异步流程完成、取消或失败的任务。</returns>
-        public async Task ConnectAsync(AutomationSettings settings, CancellationToken token)
+        public virtual async Task ConnectAsync(AutomationSettings settings, CancellationToken token)
         {
             ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
             settings.Validate();
+            if (settings.Port is < 1 or > 65535 || string.IsNullOrWhiteSpace(settings.Host)
+                || Uri.CheckHostName(settings.Host.Trim()) == UriHostNameType.Unknown)
+            {
+                throw new ArgumentException("TCP 执行端需要有效主机和端口。");
+            }
             Disconnect();
             var client = new TcpClient { NoDelay = true };
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -49,16 +67,7 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
                 await client.ConnectAsync(settings.Host.Trim(), settings.Port, timeout.Token)
                     .ConfigureAwait(false);
                 timeout.Token.ThrowIfCancellationRequested();
-                var connection = new Connection(client);
-                Interlocked.Exchange(ref _connection, connection);
-                if (Volatile.Read(ref _disposed) != 0)
-                {
-                    Disconnect();
-                    connection.Lifetime.Dispose();
-                    throw new ObjectDisposedException(nameof(TcpRobotClient));
-                }
-
-                _ = MonitorConnectionAsync(connection);
+                AttachConnection(client.GetStream(), client);
             }
             catch
             {
@@ -67,25 +76,74 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
             }
         }
 
+        public virtual Task EndRunAsync(AutomationSettings settings, CancellationToken token)
+        {
+            return Task.CompletedTask;
+        }
+
+        protected void AttachConnection(Stream stream, IDisposable owner)
+        {
+            var connection = new Connection(stream, owner);
+            Interlocked.Exchange(ref _connection, connection);
+            if (Volatile.Read(ref _disposed) != 0)
+            {
+                Disconnect();
+                connection.Lifetime.Dispose();
+                throw new ObjectDisposedException(nameof(TcpRobotClient));
+            }
+
+            _ = MonitorConnectionAsync(connection);
+        }
+
+        protected virtual bool HandleSideMessage(string text)
+        {
+            return false;
+        }
+
         /// <summary>
         /// 持续消费对端数据并观察连接关闭。
         /// </summary>
         /// <remarks>
-        /// 当前协议不解析回复作为执行确认；读取结束或失败都会标记断线并释放连接资源。
+        /// 按有界 NDJSON 行缓存回复，v2 发送流程按产品身份消费；读取失败会释放连接。
         /// </remarks>
         /// <param name="connection">需要观察和释放的单次网络连接会话。</param>
         /// <returns>表示该异步流程完成、取消或失败的任务。</returns>
-        private static async Task MonitorConnectionAsync(Connection connection)
+        private async Task MonitorConnectionAsync(Connection connection)
         {
             try
             {
-                // 消费对端数据并检测 EOF。当前不解释这些字节，不将其视为分拣完成 ACK。
                 var buffer = new byte[1024];
-                var stream = connection.Client.GetStream();
-                while (
-                    await stream.ReadAsync(buffer, connection.Lifetime.Token).ConfigureAwait(false)
-                    != 0)
+                var line = new List<byte>();
+                var stream = connection.Stream;
+                int count;
+                while ((count = await stream.ReadAsync(buffer, connection.Lifetime.Token)
+                    .ConfigureAwait(false)) != 0)
                 {
+                    for (int i = 0; i < count; i++)
+                    {
+                        if (buffer[i] == 10)
+                        {
+                            string text = Encoding.UTF8.GetString(line.ToArray());
+                            line.Clear();
+                            if (HandleSideMessage(text))
+                            {
+                                continue;
+                            }
+
+                            if (!connection.Feedback.Writer.TryWrite(text))
+                            {
+                                throw new IOException("机器人回复队列溢出。");
+                            }
+                        }
+                        else
+                        {
+                            line.Add(buffer[i]);
+                            if (line.Count > 16384)
+                            {
+                                throw new IOException("机器人回复超过长度限制。");
+                            }
+                        }
+                    }
                 }
             }
             catch (Exception)
@@ -94,7 +152,8 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
             finally
             {
                 connection.Alive = false;
-                connection.Client.Dispose();
+                connection.Feedback.Writer.TryComplete();
+                connection.Owner.Dispose();
                 connection.Lifetime.Dispose();
             }
         }
@@ -116,7 +175,8 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
             long sequence,
             RecognitionDecision decision,
             AutomationSettings settings,
-            CancellationToken token
+            CancellationToken token,
+            Guid? itemId = null
         )
         {
             if (decision.Status != RecognitionStatus.Recognized || decision.Product is null)
@@ -126,7 +186,8 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
 
             var message = JsonSerializer.Serialize(new {
                 type = "product_recognized",
-                version = 1,
+                version = itemId.HasValue ? 2 : 1,
+                itemId,
                 runId,
                 sequence,
                 timestamp = DateTimeOffset.UtcNow,
@@ -135,8 +196,18 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
                 areaPx2 = decision.Area,
                 perimeterPx = decision.Perimeter,
                 areaErrorPercent = decision.AreaErrorPercent,
-                perimeterErrorPercent = decision.PerimeterErrorPercent
+                perimeterErrorPercent = decision.PerimeterErrorPercent,
+                recognitionMethod = decision.Method,
+                yolo = decision.Yolo,
+                executionDomain = ExecutionDomain,
+                imageJpeg = PreviewJpeg
             });
+            return await WriteMessageAsync(message, settings, token).ConfigureAwait(false);
+        }
+
+        protected async Task<string> WriteMessageAsync(string message,
+            AutomationSettings settings, CancellationToken token)
+        {
             await _writeGate.WaitAsync(token).ConfigureAwait(false);
             try
             {
@@ -149,7 +220,7 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
 
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
                 timeout.CancelAfter(TimeSpan.FromSeconds(settings.SendTimeoutSeconds));
-                await connection.Client.GetStream()
+                await connection.Stream
                     .WriteAsync(Encoding.UTF8.GetBytes(message + "\n"), timeout.Token)
                     .ConfigureAwait(false);
                 return message;
@@ -166,12 +237,82 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
         }
 
         /// <summary>
-        /// 移除当前连接并取消其后台观察任务。
+        /// 等待当前物件的 v2 接收和执行反馈；超时不重发，调用方负责异常落盘与断开。
         /// </summary>
         /// <remarks>
-        /// 通过原子交换避免重复取得同一连接，随后关闭套接字以唤醒可能阻塞的读写。
+        /// 首次接收确认后使用独立完成超时，重复确认不会延长等待时间。
         /// </remarks>
-        public void Disconnect()
+        public async Task<string> WaitForCompletionAsync(
+            Guid runId,
+            long sequence,
+            Guid itemId,
+            AutomationSettings settings,
+            Func<string, Task> progress,
+            CancellationToken token)
+        {
+            var connection = Volatile.Read(ref _connection)
+                ?? throw new IOException("机器人连接已断开。");
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(settings.FeedbackTimeoutSeconds));
+            await progress("已发送，等待接收确认");
+            bool accepted = false;
+            try
+            {
+                while (await connection.Feedback.Reader.WaitToReadAsync(timeout.Token))
+                {
+                    while (connection.Feedback.Reader.TryRead(out var line))
+                    {
+                        token.ThrowIfCancellationRequested();
+                        using var json = JsonDocument.Parse(line);
+                        var value = json.RootElement;
+                        if (value.GetProperty("type").GetString() != "robot_feedback"
+                            || value.GetProperty("version").GetInt32() != 2
+                            || value.GetProperty("runId").GetGuid() != runId
+                            || value.GetProperty("sequence").GetInt64() != sequence
+                            || value.GetProperty("itemId").GetGuid() != itemId)
+                        {
+                            continue;
+                        }
+
+                        string? status = value.GetProperty("status").GetString();
+                        if (status is "busy" or "failed")
+                        {
+                            string reason = value.TryGetProperty("message", out var detail)
+                                ? detail.GetString() ?? "" : "";
+                            throw new IOException(FeedbackSubject + "反馈：" + status + " · " + reason);
+                        }
+
+                        if (status == "accepted" && !accepted)
+                        {
+                            accepted = true;
+                            timeout.CancelAfter(TimeSpan.FromSeconds(settings.CompletionTimeoutSeconds));
+                            await progress(FeedbackSubject + "已接收");
+                        }
+                        else if (status == "executing" && accepted)
+                        {
+                            await progress(FeedbackSubject + "执行中");
+                        }
+                        else if (status == "completed" && accepted)
+                        {
+                            await progress(CompletionText);
+                            return CompletionText;
+                        }
+                        else if (status != "accepted")
+                        {
+                            throw new IOException("机器人反馈状态或顺序无效。");
+                        }
+                    }
+                }
+
+                throw new IOException("等待反馈时机器人连接已断开。");
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
+            {
+                throw new TimeoutException(accepted ? "机器人执行完成超时。" : "机器人接收确认超时。");
+            }
+        }
+
+        public virtual void Disconnect()
         {
             var connection = Interlocked.Exchange(ref _connection, null);
             if (connection is null)
@@ -188,7 +329,7 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
             {
             }
 
-            connection.Client.Dispose();
+            connection.Owner.Dispose();
         }
 
         /// <summary>

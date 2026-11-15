@@ -1,0 +1,70 @@
+<Window x:Class="DigitalTwinIndustrialAutomationPlatform.Views.YoloAutomationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="自动识别引擎与产品映射" Width="880" Height="740" MinWidth="760" MinHeight="620"
+        WindowStartupLocation="CenterOwner" FontFamily="Microsoft YaHei UI" FontSize="13"
+        Background="#F4F7FB">
+    <Grid Margin="22" Background="#F4F7FB">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="自动识别引擎与产品映射" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,12" />
+            <ComboBox x:Name="EngineBox" SelectedIndex="0" Margin="0,0,0,12">
+                <ComboBoxItem Content="轮廓：面积与周长配方" />
+                <ComboBoxItem Content="YOLO：类别映射到产品" />
+                <ComboBoxItem Content="YOLO＋轮廓：类别识别后复核尺寸特征" />
+            </ComboBox>
+            <WrapPanel>
+                <Button Content="选择模型 / 阈值" Click="EditModel_Click" Padding="12,5" Margin="0,0,8,8" />
+                <Button Content="复制手动 YOLO 参数" Click="CopyModel_Click" Padding="12,5" Margin="0,0,8,8" />
+            </WrapPanel>
+            <TextBlock x:Name="ModelText" TextWrapping="Wrap" Foreground="#617798" Margin="0,0,0,12" />
+            <WrapPanel Margin="0,0,0,12">
+                <TextBlock Text="推理 Hz" VerticalAlignment="Center" />
+                <TextBox x:Name="HzBox" Width="55" Margin="8,0,16,0" />
+                <TextBlock Text="跟踪 IoU" VerticalAlignment="Center" />
+                <TextBox x:Name="TrackIouBox" Width="55" Margin="8,0,16,0" />
+                <TextBlock Text="保留漏检帧数" VerticalAlignment="Center" />
+                <TextBox x:Name="MissingBox" Width="55" Margin="8,0" />
+            </WrapPanel>
+            <TextBlock Text="分拣区域 ROI（归一化坐标 0～1，默认全图）" Margin="0,0,0,6" />
+            <WrapPanel Margin="0,0,0,12">
+                <TextBlock Text="X" VerticalAlignment="Center" />
+                <TextBox x:Name="XBox" Width="65" Margin="8,0,16,0" />
+                <TextBlock Text="Y" VerticalAlignment="Center" />
+                <TextBox x:Name="YBox" Width="65" Margin="8,0,16,0" />
+                <TextBlock Text="宽" VerticalAlignment="Center" />
+                <TextBox x:Name="WidthBox" Width="65" Margin="8,0,16,0" />
+                <TextBlock Text="高" VerticalAlignment="Center" />
+                <TextBox x:Name="HeightBox" Width="65" Margin="8,0" />
+            </WrapPanel>
+            <TextBlock Text="类别映射：类别编号从 0 开始，与模型类别表一致；产品使用稳定 GUID。" TextWrapping="Wrap" />
+            <WrapPanel Margin="0,8,0,10">
+                <TextBox x:Name="ClassBox" Width="60" ToolTip="模型类别编号" />
+                <ComboBox x:Name="ProductBox" Width="240" DisplayMemberPath="Name" Margin="8,0" />
+                <Button Content="添加 / 替换映射" Click="AddMapping_Click" Padding="10,4" Margin="0,0,8,0" />
+                <Button Content="删除选中" Click="RemoveMapping_Click" Padding="10,4" />
+            </WrapPanel>
+        </StackPanel>
+        <DataGrid Grid.Row="1" x:Name="MappingGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserAddRows="False" SelectionMode="Single" Background="White">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="模型类别编号" Binding="{Binding ClassId}" Width="100" />
+                <DataGridTextColumn Header="产品" Binding="{Binding ProductName}" Width="180" />
+                <DataGridTextColumn Header="产品 GUID" Binding="{Binding ProductId}" Width="*" MinWidth="320" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock Text="区域内唯一目标才能发送；多目标、跨边界、未映射、复核失败会停止待处理。短暂漏检保留轨迹，稳定空场后才允许下一件。此跟踪不提供机器人抓取坐标。"
+                       TextWrapping="Wrap" Foreground="#617798" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="Firebrick" Margin="0,8,0,0" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                <Button Content="应用" Click="Apply_Click" IsDefault="True" Padding="20,6" Margin="0,0,8,0" />
+                <Button Content="取消" IsCancel="True" Padding="20,6" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

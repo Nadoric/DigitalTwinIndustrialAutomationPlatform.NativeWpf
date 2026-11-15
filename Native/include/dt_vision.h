@@ -19,6 +19,7 @@ extern "C"
    图像、相机及编码缓冲区必须分别调用匹配的释放入口，同一相机只在一个线程中顺序读取。 */
 typedef void* dt_image;
 typedef void* dt_camera;
+typedef void* dt_yolo;
 
 #pragma pack(push, 8)
 
@@ -299,6 +300,38 @@ DT_API int32_t DT_CALL dt_camera_read(dt_camera camera, dt_image* output);
  * @return 无返回值。
  */
 DT_API void DT_CALL dt_camera_release(dt_camera camera);
+
+/**
+ * @brief 从 ONNX 字节创建 CPU YOLO 会话；模型固定为 batch=1、方形 FP32 输入。
+ * @param task 0 自动，1 检测，2 实例分割，3 姿态，4 旋转框，5 分类，6 语义分割。
+ * @param labels_utf8 可选类别名，每行一类；空串采用 COCO 名称。
+ * @note 成功句柄须调用 dt_yolo_release；同一会话只允许顺序调用。
+ */
+DT_API int32_t DT_CALL dt_yolo_create(
+    const uint8_t* model,
+    int32_t length,
+    int32_t input_size,
+    int32_t task,
+    double confidence,
+    double iou,
+    const char* labels_utf8,
+    dt_yolo* output
+);
+
+/**
+ * @brief 推理并返回标注图和 UTF-8 JSON；失败时输出清空。
+ * @note 标注图使用 dt_image_release，JSON 使用 dt_buffer_release；不修改源图。
+ */
+DT_API int32_t DT_CALL dt_yolo_predict(
+    dt_yolo session,
+    dt_image source,
+    dt_image* annotated,
+    uint8_t** json,
+    int32_t* length
+);
+
+/** @brief 释放 YOLO 会话；空句柄可安全传入，不得与推理并发释放。 */
+DT_API void DT_CALL dt_yolo_release(dt_yolo session);
 
 #ifdef __cplusplus
 }

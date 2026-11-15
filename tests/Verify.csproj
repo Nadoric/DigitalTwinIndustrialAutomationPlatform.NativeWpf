@@ -10,4 +10,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="..\Wpf\DigitalTwinIndustrialAutomationPlatform.csproj" /></ItemGroup>
+  <ItemGroup>
+    <None Include="YoloFixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\docs\yolo\bus.jpg" Link="YoloFixtures\bus.jpg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

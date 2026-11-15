@@ -96,7 +96,11 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
         double? AreaErrorPercent,
         double? PerimeterErrorPercent,
         string Description
-    );
+    )
+    {
+        public string Method { get; init; } = "Contour";
+        public YoloEvidence? Yolo { get; init; }
+    }
     /// <summary>
     /// 保存一项同时满足面积与周长容差的候选产品。
     /// </summary>
@@ -118,6 +122,11 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
 
     public sealed class AutomationSettings
     {
+        public bool UseTwinSimulation { get; set; } = true;
+        public bool UseImageSequence { get; set; }
+        public string ImageSequenceDirectory { get; set; } = "";
+        public RecognitionEngine Engine { get; set; }
+        public YoloAutomationSettings Yolo { get; set; } = new();
         public string Host { get; set; } = "192.168.0.1";
         public int Port { get; set; } = 0;
         public double AreaTolerancePercent { get; set; } = 5;
@@ -126,6 +135,10 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
         public string ProductSaveDirectory { get; set; } = string.Empty;
         public int ConnectTimeoutSeconds { get; set; } = 5;
         public int SendTimeoutSeconds { get; set; } = 3;
+        public bool RequireRobotFeedback { get; set; }
+        public int StableFrames { get; set; } = 3;
+        public int FeedbackTimeoutSeconds { get; set; } = 5;
+        public int CompletionTimeoutSeconds { get; set; } = 30;
 
         /// <summary>
         /// 检查机器人连接、容差、频率和超时设置。
@@ -133,16 +146,28 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
         /// <remarks>
         /// 主机必须是合法域名或地址，端口及采样频率须在规定范围，数值不能包含非有限值。
         /// </remarks>
-        public void Validate()
+        public void Validate(bool requireEndpoint = true)
         {
-            if (string.IsNullOrWhiteSpace(Host)
-                || Uri.CheckHostName(Host.Trim()) == UriHostNameType.Unknown
-                || Port is < 1 or > 65535 || !double.IsFinite(AreaTolerancePercent)
+            if (!Enum.IsDefined(Engine) || Yolo is null)
+            {
+                throw new ArgumentException("自动识别引擎无效。");
+            }
+
+            if (Engine != RecognitionEngine.Contour)
+            {
+                Yolo.Validate();
+            }
+
+            if ((!UseTwinSimulation && (string.IsNullOrWhiteSpace(Host)
+                    || Uri.CheckHostName(Host.Trim()) == UriHostNameType.Unknown))
+                || Port < (requireEndpoint && !UseTwinSimulation ? 1 : 0) || Port > 65535 || !double.IsFinite(AreaTolerancePercent)
                 || AreaTolerancePercent is < 0 or > 100
                 || !double.IsFinite(PerimeterTolerancePercent)
                 || PerimeterTolerancePercent is < 0 or > 100 || !double.IsFinite(SamplingHz)
                 || SamplingHz is < 0.1 or > 20 || ConnectTimeoutSeconds is < 1 or > 60
-                || SendTimeoutSeconds is < 1 or > 60)
+                || SendTimeoutSeconds is < 1 or > 60 || StableFrames is < 1 or > 20
+                || FeedbackTimeoutSeconds is < 1 or > 60
+                || CompletionTimeoutSeconds is < 1 or > 600)
             {
                 throw new ArgumentException(
                     "请填写有效域名/IP（不含 http://）、端口 1～65535、误差 0～100% 和频率 0.1～20 "
@@ -173,7 +198,7 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
                                          File.ReadAllText(ConfigPath)
                                      ) ?? new()
                                    : new();
-                settings.Validate();
+                settings.Validate(false);
                 return settings;
             }
             catch (Exception ex) when (
@@ -191,9 +216,9 @@ namespace DigitalTwinIndustrialAutomationPlatform.Recognition
         /// <remarks>
         /// 先完成校验和序列化，再覆盖正式文件，减少中途写入失败留下不完整配置的风险。
         /// </remarks>
-        public void Save()
+        public void Save(bool requireEndpoint = true)
         {
-            Validate();
+            Validate(requireEndpoint);
             Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
             var temporary = ConfigPath + ".tmp";
             File.WriteAllText(

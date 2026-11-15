@@ -6,6 +6,10 @@
     <NativeBuiltBySolution Condition="'$(BuildingInsideVisualStudio)' == 'true' Or '$(BuildingSolutionFile)' == 'true'">true</NativeBuiltBySolution>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)models\*.onnx;$(MSBuildThisFileDirectory)models\*.names.txt;$(MSBuildThisFileDirectory)models\README.md;$(MSBuildThisFileDirectory)models\SOURCES.json"
+          Link="models\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)Native\third_party\ultralytics\LICENSE"
+          Link="licenses\Ultralytics-AGPL-3.0.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="$(NativeOutputDirectory)DigitalTwin.Vision.Native.dll;$(NativeOutputDirectory)opencv_world500$(OpenCvRuntimeSuffix).dll;$(NativeOutputDirectory)opencv_videoio_ffmpeg500_64.dll"
           Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

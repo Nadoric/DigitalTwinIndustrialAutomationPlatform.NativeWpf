@@ -1,0 +1,72 @@
+<Window x:Class="DigitalTwinIndustrialAutomationPlatform.Views.YoloSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="YOLO 模型与参数" Width="700" Height="610" MinWidth="620" MinHeight="540"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Background="#F3F5F9">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="9,7" />
+            <Setter Property="Margin" Value="0,5,0,12" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="Margin" Value="8,5,0,12" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="24">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+            <TextBlock Text="YOLO 模型与参数" FontSize="22" FontWeight="SemiBold" />
+            <TextBlock Text="使用 ONNX 模型识别当前图片或相机采样帧。" Margin="0,8,0,0"
+                       Foreground="SlateGray" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="保存设置" IsDefault="True" Click="Save_Click" />
+                <Button Content="取消" IsCancel="True" />
+            </StackPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="ONNX 模型" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="选择…" Click="BrowseModel_Click" />
+                    <TextBox x:Name="ModelBox" />
+                </DockPanel>
+                <TextBlock Text="类别表（UTF-8，每行一个名称；留空使用 COCO 类别）" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="选择…" Click="BrowseLabels_Click" />
+                    <TextBox x:Name="LabelsBox" />
+                </DockPanel>
+                <TextBlock Text="模型任务（旧版网格姿态/旋转框模型请明确选择）" />
+                <ComboBox x:Name="TaskBox" Margin="0,5,0,12" Padding="8,7" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="输入边长" />
+                        <TextBox x:Name="SizeBox" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="置信度阈值" />
+                        <TextBox x:Name="ConfidenceBox" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="NMS IoU 阈值" />
+                        <TextBox x:Name="IouBox" />
+                    </StackPanel>
+                </Grid>
+                <Border Padding="12" Background="#EAF1FF" CornerRadius="6">
+                    <TextBlock TextWrapping="Wrap" Foreground="#334155"
+                               Text="输入边长须与模型导出尺寸一致。支持 batch=1、方形输入、FP32 模型。自定义模型请配置对应类别表。检测框面积不是轮廓面积；连续推理与产品映射在自动识别引擎中单独配置。" />
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

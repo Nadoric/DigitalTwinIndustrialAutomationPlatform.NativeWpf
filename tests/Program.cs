@@ -134,6 +134,62 @@ internal static class Program
     /// <returns>表示该异步流程完成、取消或失败的任务。</returns>
     public static async Task Main(string[] args)
     {
+        if (args is ["--update-test-products", var productsToUpdate])
+        {
+            TestProductSamples.Create(productsToUpdate, true);
+            return;
+        }
+        if (args is ["--verify-twin-sample-input", var sampleTwinExecutable])
+        {
+            Console.WriteLine($"SUCCESS: {await TwinLinkChecks.RunAsync(sampleTwinExecutable, true)} product-sample twin execution checks.");
+            return;
+        }
+        if (args is ["--create-test-products", var outputDirectory])
+        {
+            TestProductSamples.Create(outputDirectory);
+            return;
+        }
+        if (args is ["--create-twin-demo"])
+        {
+            TwinLinkChecks.CreateDemo();
+            return;
+        }
+
+        if (args is ["--verify-twin-execution", var twinExecutable])
+        {
+            Console.WriteLine($"SUCCESS: {await TwinLinkChecks.RunAsync(twinExecutable)} cross-process twin execution checks.");
+            return;
+        }
+        if (args is ["--render-history-ui"])
+        {
+            HistoryChecks.Render();
+            return;
+        }
+        if (args is ["--render-yolo-ui"])
+        {
+            YoloChecks.RenderUi();
+            return;
+        }
+
+        if (args is ["--verify-yolo"])
+        {
+            Console.WriteLine($"SUCCESS: {YoloChecks.Run()} YOLO integration checks.");
+            return;
+        }
+
+        if (args is ["--publish-twin"])
+        {
+            await SortingTelemetryChecks.PublishDemoAsync();
+            return;
+        }
+
+        if (args is ["--verify-telemetry"])
+        {
+            var telemetryChecks = await SortingTelemetryChecks.RunAsync();
+            Console.WriteLine($"SUCCESS: {telemetryChecks} independent twin publisher checks.");
+            return;
+        }
+
         if (args.Length == 2 && args[0] == "--render-ui")
         {
             RenderUi(args[1]);
@@ -168,6 +224,7 @@ internal static class Program
         var recipe =
             new ProcessingSettings { Filter = FilterKind.Median, KernelSize = 3, MinArea = 80 };
         _checks += NativeBoundaryChecks.Run(image, recipe);
+        _checks += YoloChecks.Run();
         using var measured = ProductPipeline.Measure(image, recipe);
         Check(
             measured.IsSingleTarget && measured.Area > 6000 && measured.Area < 7200,
@@ -554,6 +611,10 @@ internal static class Program
             Directory.Delete(directory, true);
         }
 
+        _checks += await SortingTelemetryChecks.RunAsync();
+        _checks += HistoryChecks.Run();
+        _checks += await YoloAutomationChecks.RunAsync();
+        _checks += await SimulationInputChecks.RunAsync();
         Console.WriteLine(
             $"SUCCESS: {_checks} checks; OpenCV {NativeVision.OpenCvVersion}; {RuntimeInformation.ProcessArchitecture}"
         );
@@ -581,6 +642,7 @@ internal static class Program
         string directory
     )
     {
+        _checks += await WorkflowChecks.RunAsync();
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         try
@@ -627,7 +689,7 @@ internal static class Program
                 "unmatched decision cannot be sent"
             );
             using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            var source = new FakeSource(image);
+            var source = new ArrivalTestSource(image, config.StableFrames);
             var samples = new List<AutomaticSample>();
             var writes = new ShutdownCoordinator();
             var log = Path.Combine(directory, "run.jsonl");
@@ -636,7 +698,7 @@ internal static class Program
                 await AutomaticRecognition.RunAsync(() => source, [profile], config, robot, log, (sample, _, _) =>
                 {
                     samples.Add(sample);
-                    if (samples.Count == 3)
+                    if (samples.Count == config.StableFrames * 2 + 3)
                     {
                         stop.Cancel();
                     }
@@ -649,15 +711,15 @@ internal static class Program
             }
 
             Check(
-                samples.Count == 3 && samples.All(s => s.Sent),
-                "automatic loop sends three recognized frames"
+                samples.Count == config.StableFrames * 2 + 3 && samples.Count(s => s.Sent) == 1,
+                "automatic loop sends a stationary item once"
             );
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 1; i++)
             {
                 line = await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(3));
                 using var payload = JsonDocument.Parse(line!);
                 Check(
-                    payload.RootElement.GetProperty("sequence").GetInt64() == i + 1,
+                    payload.RootElement.GetProperty("sequence").GetInt64() == config.StableFrames * 2,
                     "automatic NDJSON ordered sequence"
                 );
             }
@@ -667,9 +729,14 @@ internal static class Program
                 "sampling scheduler respects frequency"
             );
             Check(
-                File.ReadAllLines(log).Length == 3 && source.Disposed,
+                File.ReadAllLines(log).Length == samples.Count + 2 && source.Disposed,
                 "automatic loop persists samples and releases source"
             );
+            var recordedItems = RunHistory.Query(directory, new HistoryQuery(null, null), default)
+                .Items.Where(item => item.RunId == samples[0].RunId).ToArray();
+            Check(recordedItems.Length == 1 && recordedItems[0].Sent && recordedItems[0].Recognized
+                && recordedItems[0].Outcome == ItemOutcome.Sent,
+                "automatic loop creates one trace item and does not infer completion from v1 send");
             Check(
                 await writes.FinishAsync([], TimeSpan.FromSeconds(1)),
                 "automatic logs drain on shutdown"

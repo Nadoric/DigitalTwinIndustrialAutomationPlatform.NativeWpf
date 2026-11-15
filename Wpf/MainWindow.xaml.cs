@@ -1434,6 +1434,8 @@ namespace DigitalTwinIndustrialAutomationPlatform
                 _closing = true;
                 _thresholdTimer.Stop();
                 _robotStatusTimer.Stop();
+                _sortingTelemetry?.Dispose();
+                _sortingTelemetry = null;
                 StatusText.Text = "正在退出 · 停止采样并保存数据……";
                 _shutdown.Cancel();
                 _automaticCts?.Cancel();

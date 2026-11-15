@@ -1,0 +1,107 @@
+<Window x:Class="DigitalTwinIndustrialAutomationPlatform.Views.RunHistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="运行追溯与统计" Width="1280" Height="860" MinWidth="980" MinHeight="680"
+        WindowStartupLocation="CenterOwner" Background="#F4F7FB" FontFamily="Microsoft YaHei UI" FontSize="13">
+    <Grid Margin="18" Background="#F4F7FB">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="8" />
+            <RowDefinition Height="250" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="运行追溯与统计" FontSize="23" FontWeight="SemiBold" Margin="0,0,0,12" />
+            <WrapPanel Margin="0,0,0,8">
+                <TextBlock Text="到料日期" VerticalAlignment="Center" />
+                <DatePicker x:Name="FromDate" Width="125" Margin="8,0" />
+                <TextBlock Text="至（含当天）" VerticalAlignment="Center" />
+                <DatePicker x:Name="UntilDate" Width="125" Margin="8,0" />
+                <TextBlock Text="产品" VerticalAlignment="Center" />
+                <TextBox x:Name="ProductFilter" Width="110" Margin="8,0" />
+                <TextBlock Text="机器人端点" VerticalAlignment="Center" />
+                <TextBox x:Name="EndpointFilter" Width="130" Margin="8,0" />
+                <ComboBox x:Name="OutcomeFilter" Width="155" SelectedIndex="0" Margin="0,0,8,0">
+                    <ComboBoxItem Content="全部结果" />
+                    <ComboBoxItem Content="待识别 / 待确认" />
+                    <ComboBoxItem Content="已发送，未确认完成" />
+                    <ComboBoxItem Content="执行端确认完成（含沙盘）" />
+                    <ComboBoxItem Content="异常待处理" />
+                    <ComboBoxItem Content="结果未知" />
+                </ComboBox>
+                <Button Content="查询 / 刷新" Click="Query_Click" Padding="12,4" />
+            </WrapPanel>
+            <TextBlock Text="日期留空查询全部；统计按件编号去重。旧版无件编号记录只计入采样数。当前运行需手动刷新。"
+                       Foreground="#617798" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border Grid.Row="1" Background="White" Padding="12" Margin="0,12">
+            <StackPanel>
+                <TextBlock x:Name="SummaryText" Text="正在读取历史记录…" FontSize="15" TextWrapping="Wrap" />
+                <TextBlock Text="识别率 = 稳定识别件数 / 到料件数；发送与完成分别统计。误判率须有人工复核标签后才能计算。"
+                           Foreground="#617798" Margin="0,6,0,0" TextWrapping="Wrap" />
+                <WrapPanel Margin="0,10,0,0">
+                    <Button Content="上一页" Click="Previous_Click" Padding="10,4" />
+                    <TextBlock x:Name="PageText" VerticalAlignment="Center" Margin="10,0" />
+                    <Button Content="下一页" Click="Next_Click" Padding="10,4" Margin="0,0,15,0" />
+                    <Button Content="导出全部查询结果 CSV" Click="ExportCsv_Click" Padding="10,4" Margin="0,0,8,0" />
+                    <Button Content="导出选中件证据 ZIP" Click="ExportEvidence_Click" Padding="10,4" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+        <DataGrid Grid.Row="2" x:Name="HistoryGrid" IsReadOnly="True" AutoGenerateColumns="False"
+                  CanUserAddRows="False" SelectionMode="Single" SelectionChanged="Selection_Changed"
+                  EnableRowVirtualization="True" Background="White">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="到料时间" Binding="{Binding TimeText}" Width="150" />
+                <DataGridTextColumn Header="产品" Binding="{Binding Product}" Width="100" />
+                <DataGridTextColumn Header="件编号" Binding="{Binding Identity}" Width="240" />
+                <DataGridTextColumn Header="结果" Binding="{Binding OutcomeText}" Width="165" />
+                <DataGridTextColumn Header="已发送" Binding="{Binding Sent}" Width="65" />
+                <DataGridTextColumn Header="耗时 ms" Binding="{Binding ElapsedMs, StringFormat=F1}" Width="80" />
+                <DataGridTextColumn Header="机器人端点" Binding="{Binding Endpoint}" Width="150" />
+                <DataGridTextColumn Header="详细状态" Binding="{Binding State}" Width="300" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <GridSplitter Grid.Row="3" Height="6" HorizontalAlignment="Stretch" />
+        <TabControl Grid.Row="4">
+            <TabItem Header="原图 / 标注图">
+                <Grid Background="White">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="ImageNoteText" Margin="8" TextWrapping="Wrap" />
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Image x:Name="OriginalPreview" Margin="8" Stretch="Uniform" ToolTip="到料原图" />
+                        <Image Grid.Column="1" x:Name="AnnotatedPreview" Margin="8" Stretch="Uniform" ToolTip="轮廓标注图" />
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="逐件详情 / 参数版本">
+                <TextBox x:Name="DetailsText" IsReadOnly="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Padding="8" />
+            </TabItem>
+            <TabItem Header="图片保留设置">
+                <StackPanel Margin="14">
+                    <CheckBox x:Name="SaveImagesCheck" Content="保存每件产品的原图与标注图" Margin="0,0,0,12" />
+                    <WrapPanel>
+                        <TextBlock Text="保留天数" VerticalAlignment="Center" />
+                        <TextBox x:Name="RetentionBox" Width="70" Margin="8,0,20,0" />
+                        <TextBlock Text="图片总量上限 MB" VerticalAlignment="Center" />
+                        <TextBox x:Name="LimitBox" Width="80" Margin="8,0,20,0" />
+                        <Button Content="保存设置" Click="SaveSettings_Click" Padding="12,4" />
+                    </WrapPanel>
+                    <TextBlock Text="设置从下一次自动识别生效。运行开始与保存图片时按最旧优先清理证据图片；保留业务记录和参数快照。容量不足或保存失败时记录原因。"
+                               Margin="0,12,0,0" TextWrapping="Wrap" Foreground="#617798" />
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+        <TextBlock Grid.Row="5" x:Name="NoticeText" Foreground="#617798" Margin="0,10,0,0" TextWrapping="Wrap" />
+    </Grid>
+</Window>

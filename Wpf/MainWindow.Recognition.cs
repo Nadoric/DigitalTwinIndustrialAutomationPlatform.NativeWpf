@@ -18,7 +18,7 @@ namespace DigitalTwinIndustrialAutomationPlatform
     {
         private readonly ObservableCollection<ProductEntry> _products = new();
         private readonly ObservableCollection<RunRow> _runRows = new();
-        private readonly TcpRobotClient _robot = new();
+        private IRobotClient _robot = new TwinRobotClient();
         private readonly CancellationTokenSource _shutdown = new();
         private readonly DispatcherTimer _robotStatusTimer =
             new() { Interval = TimeSpan.FromSeconds(1) };
@@ -36,6 +36,93 @@ namespace DigitalTwinIndustrialAutomationPlatform
         private long _sampleCount;
         private long _matchCount;
         private long _sentCount;
+        private Views.RunHistoryWindow? _historyWindow;
+        private bool _workflowFault;
+
+        private void ExecutionTarget_Click(object sender, RoutedEventArgs e)
+        {
+            UpdateControls();
+        }
+
+        private void ChooseSequence_Click(object sender, RoutedEventArgs e)
+        {
+            if (_automaticTask is not null || _busy || _closing)
+            {
+                return;
+            }
+
+            var dialog = new OpenFolderDialog { Title = "选择按文件名排序的图片序列目录" };
+            if (dialog.ShowDialog(this) == true)
+            {
+                SequenceDirectoryBox.Text = dialog.FolderName;
+                UseImagesCheck.IsChecked = true;
+            }
+        }
+
+        private void UpdateTwinExecutionState()
+        {
+            if (_robot is not TwinRobotClient twin || !_robot.IsConnected)
+            {
+                TwinExecutionStateText.Text = "沙盘完成反馈仅代表仿真执行，不涉及实体设备。";
+                return;
+            }
+
+            var state = twin.RemoteState;
+            TwinExecutionStateText.Text = state is null ? "沙盘已连接，等待状态心跳…"
+                : $"沙盘：{(state.LiveMode ? "跟随平台" : "独立演示")} · {(state.Paused ? "暂停" : "运行")}"
+                    + $" · 在途 {state.InFlight} · 仿真完成 {state.Sorted} · 机械臂 {state.RobotProgress:P0}"
+                    + $" · 料仓 {string.Join(" / ", state.Bins)} · {state.Alarm}";
+        }
+
+        /// <summary>编辑运行引擎与映射，先保存独立副本，成功后才替换主窗口设置。</summary>
+        private void AutomaticEngine_Click(object sender, RoutedEventArgs e)
+        {
+            if (_automaticTask is not null || _busy || _closing || _navigating)
+            {
+                return;
+            }
+
+            var dialog = new Views.YoloAutomationWindow(_automation,
+                _products.Select(product => product.Profile).ToArray(), _yoloSettings) { Owner = this };
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+
+            try
+            {
+                var candidate = JsonSerializer.Deserialize<AutomationSettings>(JsonSerializer.Serialize(_automation))!;
+                candidate.Engine = dialog.ResultEngine;
+                candidate.Yolo = dialog.ResultSettings!;
+                candidate.Save(false);
+                _automation = candidate;
+                UpdateControls();
+                StatusText.Text = "自动识别引擎与产品映射已保存。";
+            }
+            catch (Exception ex)
+            {
+                ShowError(ex);
+            }
+        }
+
+        /// <summary>打开独立追溯窗口；查询使用磁盘快照，不占用相机或机器人。</summary>
+        private void OpenHistory_Click(object sender, RoutedEventArgs e)
+        {
+            if (_closing || _closed)
+            {
+                return;
+            }
+
+            if (_historyWindow is not null)
+            {
+                _historyWindow.Activate();
+                return;
+            }
+
+            _historyWindow = new Views.RunHistoryWindow(_exitCoordinator) { Owner = this };
+            _historyWindow.Closed += (_, _) => _historyWindow = null;
+            _historyWindow.Show();
+        }
 
         /// <summary>
         /// 绑定产品库、运行记录与机器人连接状态控件。
@@ -55,6 +142,13 @@ namespace DigitalTwinIndustrialAutomationPlatform
                 _automation.PerimeterTolerancePercent.ToString(CultureInfo.CurrentCulture);
             SamplingHzBox.Text = _automation.SamplingHz.ToString(CultureInfo.CurrentCulture);
             ProductDirectoryBox.Text = _automation.ProductSaveDirectory;
+            RequireFeedbackCheck.IsChecked = _automation.RequireRobotFeedback;
+            StableFramesBox.Text = _automation.StableFrames.ToString();
+            FeedbackTimeoutBox.Text = _automation.FeedbackTimeoutSeconds.ToString();
+            CompletionTimeoutBox.Text = _automation.CompletionTimeoutSeconds.ToString();
+            UseTwinCheck.IsChecked = _automation.UseTwinSimulation;
+            UseImagesCheck.IsChecked = _automation.UseImageSequence;
+            SequenceDirectoryBox.Text = _automation.ImageSequenceDirectory;
             _robotStatusTimer.Tick += (_, _) =>
             {
                 if (_closed || _closing)
@@ -67,6 +161,9 @@ namespace DigitalTwinIndustrialAutomationPlatform
                 {
                     UpdateControls();
                 }
+
+                UpdateTwinTelemetrySession();
+                UpdateTwinExecutionState();
             };
             _robotStatusTimer.Start();
             Loaded += LoadProductIndex;
@@ -117,10 +214,30 @@ namespace DigitalTwinIndustrialAutomationPlatform
             var idle = !_busy && !_navigating && !_closing && !running && !_stoppingAutomatic;
             ProductEditorPanel.IsEnabled = idle;
             ProductsGrid.IsEnabled = idle && _cameraTask is null;
-            RobotEndpointPanel.IsEnabled = idle && !_robot.IsConnected;
+            RobotEndpointPanel.IsEnabled = idle && !_robot.IsConnected && UseTwinCheck.IsChecked != true;
+            ExecutionSourcePanel.IsEnabled = idle;
+            UseImagesCheck.Content = UseTwinCheck.IsChecked == true
+                ? "自定义图片回放（可选）" : "使用图片序列（无需相机）";
+            SequenceDirectoryBox.Visibility = UseImagesCheck.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            ChooseSequenceButton.Visibility = SequenceDirectoryBox.Visibility;
+            UseTwinCheck.IsEnabled = idle && !_robot.IsConnected;
+            RequireFeedbackCheck.IsEnabled = idle && UseTwinCheck.IsChecked != true;
+            if (UseTwinCheck.IsChecked == true)
+            {
+                RequireFeedbackCheck.IsChecked = true;
+            }
+
+            RequireFeedbackCheck.Content = UseTwinCheck.IsChecked == true
+                ? "沙盘执行反馈（强制）" : "机器人 v2 执行反馈";
+            RobotEndpointPanel.Visibility = UseTwinCheck.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
             RunParameterPanel.IsEnabled = idle;
+            WorkflowParameterPanel.IsEnabled = idle;
+            AutomaticEngineButton.Content = $"自动引擎：{_automation.Engine} / 配置";
+            ResetWorkflowButton.IsEnabled = idle && _workflowFault;
             _lastRobotConnected = _robot.IsConnected;
-            RobotStateText.Text =
+            RobotStateText.Text = UseTwinCheck.IsChecked == true
+                ? _lastRobotConnected ? "独立三维沙盘已连接 · 本机双向执行管道（仅仿真）" : "沙盘未连接，请先启动独立沙盘程序"
+                :
                 _lastRobotConnected
                     ? $"机器人已连接 · {_automation.Host}:{_automation.Port} · TCP / JSON 行报文"
                     : "机器人未连接 · TCP / UTF-8 JSON 行报文";
@@ -135,6 +252,7 @@ namespace DigitalTwinIndustrialAutomationPlatform
         /// </remarks>
         private void InvalidateTrainingSample()
         {
+            _lastYoloReport = null;
             _trainingMeasurement?.Dispose();
             _trainingMeasurement = null;
             _trainingOriginal?.Dispose();
@@ -435,18 +553,27 @@ namespace DigitalTwinIndustrialAutomationPlatform
 
                 foreach (var item in loaded.valid)
                 {
-                    if (_products.Any(p => p.Profile.Id == item.Profile.Id))
-                    {
-                        continue;
-                    }
-
-                    if (_products.Any(p => p.Name.Equals(item.Name, StringComparison.OrdinalIgnoreCase)))
+                    if (_products.Any(p => p.Profile.Id != item.Profile.Id
+                        && p.Name.Equals(item.Name, StringComparison.OrdinalIgnoreCase)))
                     {
                         loaded.errors.Add($"跳过重名产品：{item.Name}");
                         continue;
                     }
 
-                    _products.Add(item);
+                    var previous = _products.FirstOrDefault(p => p.Profile.Id == item.Profile.Id);
+                    if (previous is null)
+                    {
+                        _products.Add(item);
+                    }
+                    else
+                    {
+                        bool wasSelected = ReferenceEquals(ProductsGrid.SelectedItem, previous);
+                        _products[_products.IndexOf(previous)] = item;
+                        if (wasSelected)
+                        {
+                            ProductsGrid.SelectedItem = item;
+                        }
+                    }
                 }
 
                 var entries = _products.ToArray();
@@ -553,14 +680,23 @@ namespace DigitalTwinIndustrialAutomationPlatform
         private AutomationSettings ReadAutomationSettings()
         {
             var candidate = new AutomationSettings {
+                UseTwinSimulation = UseTwinCheck.IsChecked == true,
+                UseImageSequence = UseImagesCheck.IsChecked == true,
+                ImageSequenceDirectory = SequenceDirectoryBox.Text,
+                Engine = _automation.Engine,
+                Yolo = _automation.Yolo,
                 Host = RobotHostBox.Text.Trim(),
-                Port = int.Parse(RobotPortBox.Text),
+                Port = UseTwinCheck.IsChecked == true ? 0 : int.Parse(RobotPortBox.Text),
                 AreaTolerancePercent = double.Parse(AreaToleranceBox.Text),
                 PerimeterTolerancePercent = double.Parse(PerimeterToleranceBox.Text),
                 SamplingHz = double.Parse(SamplingHzBox.Text),
                 ProductSaveDirectory = ProductDirectoryBox.Text,
                 ConnectTimeoutSeconds = _automation.ConnectTimeoutSeconds,
-                SendTimeoutSeconds = _automation.SendTimeoutSeconds
+                SendTimeoutSeconds = _automation.SendTimeoutSeconds,
+                RequireRobotFeedback = UseTwinCheck.IsChecked == true || RequireFeedbackCheck.IsChecked == true,
+                StableFrames = int.Parse(StableFramesBox.Text),
+                FeedbackTimeoutSeconds = int.Parse(FeedbackTimeoutBox.Text),
+                CompletionTimeoutSeconds = int.Parse(CompletionTimeoutBox.Text)
             };
             candidate.Validate();
             return candidate;
@@ -585,7 +721,19 @@ namespace DigitalTwinIndustrialAutomationPlatform
             {
                 var candidate = ReadAutomationSettings();
                 candidate.Save();
+                _robot.Dispose();
+                _robot = candidate.UseTwinSimulation ? new TwinRobotClient() : new TcpRobotClient();
                 await _robot.ConnectAsync(candidate, _shutdown.Token);
+                try
+                {
+                    await _robot.PrepareAsync(_products.Select(product => product.Profile).ToArray(),
+                        candidate, _shutdown.Token);
+                }
+                catch
+                {
+                    _robot.Disconnect();
+                    throw;
+                }
                 if (_closed || _closing)
                 {
                     _robot.Disconnect();
@@ -593,7 +741,9 @@ namespace DigitalTwinIndustrialAutomationPlatform
                 }
 
                 _automation = candidate;
-                StatusText.Text = $"机器人已连接 · {candidate.Host}:{candidate.Port}";
+                StatusText.Text = candidate.UseTwinSimulation
+                    ? "沙盘已连接，请在沙盘勾选跟随平台并配置产品到 A/B/C 料仓。"
+                    : $"机器人已连接 · {candidate.Host}:{candidate.Port}";
             });
         }
 
@@ -638,6 +788,11 @@ namespace DigitalTwinIndustrialAutomationPlatform
 
             try
             {
+                if (_workflowFault)
+                {
+                    throw new InvalidOperationException("请先现场处理异常产品，再点击复位异常。");
+                }
+
                 if (!_robot.IsConnected)
                 {
                     throw new InvalidOperationException("请先连接机器人。");
@@ -651,6 +806,10 @@ namespace DigitalTwinIndustrialAutomationPlatform
                 var config = ReadAutomationSettings();
                 var profiles = _products.Select(p => p.Profile).ToArray();
                 ProductPipeline.ValidateRecognitionProfiles(profiles);
+                if (config.Engine != RecognitionEngine.Contour)
+                {
+                    YoloProductPipeline.ValidateProducts(config, profiles);
+                }
                 if (profiles.Select(p => (p.ImageWidth, p.ImageHeight)).Distinct().Count() != 1)
                 {
                     throw new ArgumentException(
@@ -659,15 +818,25 @@ namespace DigitalTwinIndustrialAutomationPlatform
                     );
                 }
 
-                if (!await EnsureCameraSelectedAsync() || _closed || _closing)
+                if ((AutomationInput.RequiresCamera(config) && !await EnsureCameraSelectedAsync())
+                    || _closed || _closing)
                 {
                     return;
+                }
+
+                if (config.UseImageSequence)
+                {
+                    using var validation = new ImageSequenceSource(config.ImageSequenceDirectory);
                 }
 
                 config.Save();
                 _automation = config;
                 // 先停止手动预览，两个流程不会同时占用摄像头。
-                await BusyAsync("正在切换到自动识别……", StopCameraAsync);
+                await BusyAsync("正在切换到自动识别……", async () =>
+                {
+                    await StopCameraAsync();
+                    await _robot.PrepareAsync(profiles, config, _shutdown.Token);
+                });
                 if (_closed || _closing || !_robot.IsConnected)
                 {
                     return;
@@ -677,6 +846,7 @@ namespace DigitalTwinIndustrialAutomationPlatform
                 InvalidateTrainingSample();
                 _sampleCount = _matchCount = _sentCount = 0;
                 _runRows.Clear();
+                ContinuousYoloGrid.ItemsSource = null;
                 LastRobotMessage.Text = string.Empty;
                 _runLogPath = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -685,9 +855,17 @@ namespace DigitalTwinIndustrialAutomationPlatform
                     $"run_{DateTime.Now:yyyyMMdd_HHmmss}_{Guid.NewGuid():N}.jsonl"
                 );
                 _automaticCts = CancellationTokenSource.CreateLinkedTokenSource(_shutdown.Token);
+                if (_sortingTelemetryEnabled)
+                {
+                    _sortingTelemetry ??= new SortingTelemetryPublisher();
+                    _sortingTelemetry.SetSession(true, profiles);
+                }
+
                 _automaticTask = AutomaticLoopAsync(config, profiles, _automaticCts);
                 AutoStateText.Text =
-                    $"正在运行 · 目标频率 {config.SamplingHz:F2} Hz · 停止前会持续采样与匹配";
+                    config.UseTwinSimulation && !config.UseImageSequence
+                        ? $"正在运行 · {config.Engine} · 产品库样本循环仿真（无需相机）"
+                        : $"正在运行 · {config.Engine} · 请先清空工位 {config.StableFrames} 次采样";
                 UpdateControls();
             }
             catch (Exception ex)
@@ -716,7 +894,9 @@ namespace DigitalTwinIndustrialAutomationPlatform
             try
             {
                 var cameraSelection = _settings.Copy();
-                await AutomaticRecognition.RunAsync(() => new ProductCameraSource(cameraSelection, profiles[0].ImageWidth, profiles[0].ImageHeight), profiles, config, _robot, _runLogPath!, async (sample, original, result) =>
+                var products = _products.ToArray();
+                await AutomaticRecognition.RunAsync(() => AutomationInput.Create(config, products,
+                    () => new ProductCameraSource(cameraSelection, profiles[0].ImageWidth, profiles[0].ImageHeight)), profiles, config, _robot, _runLogPath!, async (sample, original, result) =>
                 {
                     await Dispatcher.InvokeAsync(() =>
                     {
@@ -728,6 +908,11 @@ namespace DigitalTwinIndustrialAutomationPlatform
                         SetSource(original, $"自动采样 #{sample.Sequence} · {sample.Time:HH:mm:ss.fff}");
                         var bitmap = result.Image.ToBitmapSource();
                         bitmap.Freeze();
+                        if (_sortingTelemetryEnabled)
+                        {
+                            _sortingTelemetry?.TryPublish(sample, bitmap);
+                        }
+
                         _processed = new ProcessingResult(result.Image.Clone(), result.Decision.Description);
                         PreviewImage.Source = bitmap;
                         _sampleCount++;
@@ -743,25 +928,44 @@ namespace DigitalTwinIndustrialAutomationPlatform
                         }
 
                         var decision = sample.Decision;
-                        _runRows.Add(new RunRow(sample.Sequence, sample.Time.ToString("HH:mm:ss.fff"), decision.Product?.Name ?? "—", decision.Area?.ToString("F2") ?? "—", decision.Perimeter?.ToString("F2") ?? "—", decision.Description, sample.Sent ? "已写入 TCP" : "未发送"));
+                        if (decision.Yolo is not null)
+                        {
+                            ContinuousYoloGrid.ItemsSource = decision.Yolo.Targets;
+                            ContinuousYoloText.Text = $"{decision.Method} · {decision.Yolo.Task}"
+                                + $" · 区域内本帧 {decision.Yolo.Targets.Count} 个目标"
+                                + $" · 耗时 {sample.ElapsedMs:F0} ms（含保存与反馈等待）";
+                        }
+                        else if (config.Engine != RecognitionEngine.Contour)
+                        {
+                            ContinuousYoloGrid.ItemsSource = null;
+                            ContinuousYoloText.Text = decision.Description;
+                        }
+                        _runRows.Add(new RunRow(sample.Sequence, sample.Time.ToString("HH:mm:ss.fff"), decision.Product?.Name ?? "—", decision.Area?.ToString("F2") ?? "—", decision.Perimeter?.ToString("F2") ?? "—", decision.Description, sample.WorkflowState) { ItemId = sample.ItemId?.ToString("N") ?? "—" });
                         while (_runRows.Count > 300)
                         {
                             _runRows.RemoveAt(0);
                         }
 
                         MeasurementText.Text = $"面积 {decision.Area?.ToString("F2") ?? "—"} px² · 周长 {decision.Perimeter?.ToString("F2") ?? "—"} px";
-                        AutoStateText.Text = $"采样 {_sampleCount} · 识别成功 {_matchCount} · 已发送 {_sentCount} · 本次耗时 {sample.ElapsedMs:F0} ms";
-                        StatusText.Text = decision.Description + (sample.Sent ? " · 产品类型已写入 TCP，未确认机器人执行" : string.Empty);
+                        AutoStateText.Text = $"采样 {_sampleCount} 帧 · 匹配 {_matchCount} 帧 · 已提交 {_sentCount} 件 · 本次耗时 {sample.ElapsedMs:F0} ms";
+                        StatusText.Text = decision.Description + " · " + sample.WorkflowState;
                     });
-                }, session.Token, _exitCoordinator);
+                }, session.Token, _exitCoordinator, state =>
+                {
+                    _ = Dispatcher.InvokeAsync(() => AutoStateText.Text = state);
+                });
             }
             catch (OperationCanceledException) when (session.IsCancellationRequested)
             {
+                // 停止期间执行结果可能未知，要求现场处理并重新连接。
+                _workflowFault = true;
+                _robot.Disconnect();
             }
             catch (Exception ex)
             {
                 if (!_closed && !_closing)
                 {
+                    _workflowFault = true;
                     AutoStateText.Text = "自动识别已停止 · " + ex.GetBaseException().Message;
                     ShowError(ex);
                 }
@@ -772,6 +976,7 @@ namespace DigitalTwinIndustrialAutomationPlatform
                 {
                     _automaticCts = null;
                     _automaticTask = null;
+                    _sortingTelemetry?.SetSession(false, _products.Select(product => product.Profile));
                 }
 
                 session.Dispose();
@@ -790,6 +995,18 @@ namespace DigitalTwinIndustrialAutomationPlatform
         /// 停止操作可被多个入口复用；等待任务完成后再清理会话状态，避免并发释放资源。
         /// </remarks>
         /// <returns>表示该异步流程完成、取消或失败的任务。</returns>
+        private void ResetWorkflow_Click(object sender, RoutedEventArgs e)
+        {
+            if (_automaticTask is not null || _busy || _closing)
+            {
+                return;
+            }
+
+            _workflowFault = false;
+            AutoStateText.Text = "异常已复位；请重新连接，清空工位后启动。";
+            UpdateControls();
+        }
+
         private async Task StopAutomaticAsync()
         {
             var task = _automaticTask;

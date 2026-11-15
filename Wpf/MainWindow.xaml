@@ -13,6 +13,12 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanVisibility" />
         <SolidColorBrush x:Key="Accent" Color="#2563EB" />
+        <Style x:Key="RecognitionSectionHeading" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#243247" />
+        </Style>
         <Style TargetType="Button">
             <Setter Property="Background" Value="White" /><Setter Property="Foreground" Value="#34445D" />
             <Setter Property="BorderBrush" Value="#DCE3EC" /><Setter Property="BorderThickness" Value="1" />
@@ -39,6 +45,11 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="WorkspaceButton" TargetType="Button"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="6,8" />
+            <Setter Property="Margin" Value="0,0,6,6" />
         </Style>
         <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="#2563EB" /><Setter Property="Foreground" Value="White" />
@@ -212,6 +223,11 @@
                 <MenuItem Header="图像处理(_P)">
                     <MenuItem Header="查看灰度图" Command="{x:Static local:UiCommands.Grayscale}" />
                     <MenuItem Header="运行检测" Command="{x:Static local:UiCommands.Detect}" />
+                    <Separator />
+                    <MenuItem Header="YOLO 识别" Command="{x:Static local:UiCommands.YoloDetect}" />
+                    <MenuItem Header="YOLO 模型与参数…" Command="{x:Static local:UiCommands.YoloSettings}" />
+                    <MenuItem Header="查看 YOLO 结果…" Command="{x:Static local:UiCommands.YoloResults}" />
+                    <MenuItem Header="导出 YOLO 结果…" Command="{x:Static local:UiCommands.ExportYolo}" />
                     <Separator /><MenuItem Header="图像滤波" Command="{x:Static local:UiCommands.Filter}" />
                     <MenuItem Header="边缘检测" Command="{x:Static local:UiCommands.Edges}" />
                     <MenuItem Header="轮廓提取" Command="{x:Static local:UiCommands.Contours}" />
@@ -250,6 +266,9 @@
                     <MenuItem Header="断开机器人" Command="{x:Static local:UiCommands.DisconnectRobot}" />
                     <MenuItem Header="开始自动识别" Command="{x:Static local:UiCommands.AutoStart}" />
                     <MenuItem Header="停止自动识别" Command="{x:Static local:UiCommands.AutoStop}" />
+                    <Separator />
+                    <MenuItem Header="同步到独立三维沙盘" IsCheckable="True" IsChecked="True"
+                              Click="TwinTelemetry_Click" />
                 </MenuItem>
                 <MenuItem Header="帮助(_H)"><MenuItem Header="使用说明…" Command="{x:Static local:UiCommands.Help}" /></MenuItem>
             </Menu>
@@ -285,7 +304,8 @@
         <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E1E7F0" BorderThickness="0,0,0,1" Padding="16,10">
             <StackPanel>
                 <WrapPanel>
-                    <TextBlock Text="① 产品建档" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,6" />
+                    <TextBlock Text="产品建档" Style="{StaticResource RecognitionSectionHeading}"
+                               VerticalAlignment="Center" Margin="0,0,16,6" />
                     <Button Content="拍照" Tag="&#xE722;" Command="{x:Static local:UiCommands.CaptureProduct}" Margin="0,0,6,6" />
                     <Button Content="导入本地图像" Tag="&#xE8E5;" Command="{x:Static local:UiCommands.ImportProductImage}" ToolTip="从电脑读取 JPG、PNG、BMP、TIFF 进行产品建档 · Ctrl+Shift+I" Margin="0,0,6,6" />
                     <Button Content="滤波 + 轮廓测量" Tag="&#xE9D9;" Command="{x:Static local:UiCommands.MeasureProduct}" Margin="0,0,6,6" />
@@ -294,8 +314,19 @@
                     <TextBlock x:Name="MeasurementText" TextWrapping="Wrap" Text="拍照或导入单个产品图像，再提取面积与周长" Foreground="#617798" VerticalAlignment="Center" Margin="8,0,0,6" />
                 </WrapPanel>
                 <TextBlock x:Name="CameraStateText" Text="相机未选择" Foreground="#617798" TextWrapping="Wrap" Margin="0,5,0,0" />
-                <Expander Header="② 机器人连接与循环识别参数" IsExpanded="True" Margin="0,6,0,0">
+                <Expander IsExpanded="True" Margin="0,6,0,0">
+                    <Expander.Header>
+                        <TextBlock Text="机器人连接与循环识别参数"
+                                   Style="{StaticResource RecognitionSectionHeading}" />
+                    </Expander.Header>
                     <StackPanel Margin="0,10,0,0">
+                        <WrapPanel x:Name="ExecutionSourcePanel" Margin="0,0,0,8">
+                            <CheckBox x:Name="UseTwinCheck" Content="连接独立三维沙盘（仅仿真）" Click="ExecutionTarget_Click" Margin="0,0,16,0"
+                                      ToolTip="开始自动识别后循环使用产品库原图进行仿真，无需相机；也可选择自定义图片回放。" />
+                            <CheckBox x:Name="UseImagesCheck" Content="使用图片序列（无需相机）" Click="ExecutionTarget_Click" Margin="0,0,12,0" />
+                            <TextBox x:Name="SequenceDirectoryBox" IsReadOnly="True" Width="260" Margin="0,0,8,0" />
+                            <Button x:Name="ChooseSequenceButton" Content="选择回放目录" Click="ChooseSequence_Click" />
+                        </WrapPanel>
                         <WrapPanel>
                             <StackPanel x:Name="RobotEndpointPanel" Orientation="Horizontal" Margin="0,0,12,6">
                                 <TextBlock Text="域名/IP" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -307,88 +338,208 @@
                                 <TextBlock Text="周长误差 %" VerticalAlignment="Center" Margin="10,0,6,0" /><TextBox x:Name="PerimeterToleranceBox" Width="55" />
                                 <TextBlock Text="采样 Hz" VerticalAlignment="Center" Margin="10,0,6,0" /><TextBox x:Name="SamplingHzBox" Width="55" />
                             </StackPanel>
-                            <Button Content="连接机器人" Command="{x:Static local:UiCommands.ConnectRobot}" Margin="0,0,6,6" />
+                            <Button Content="连接执行端" Command="{x:Static local:UiCommands.ConnectRobot}" Margin="0,0,6,6" />
                             <Button Content="断开" Command="{x:Static local:UiCommands.DisconnectRobot}" Margin="0,0,6,6" />
                             <Button Content="停止识别" Tag="&#xE71A;" Command="{x:Static local:UiCommands.AutoStop}" Margin="0,0,6,6" />
                         </WrapPanel>
-                        <TextBlock x:Name="RobotStateText" Text="机器人未连接 · TCP / UTF-8 JSON 行报文" Foreground="#617798" TextWrapping="Wrap" />
-                        <TextBlock x:Name="AutoStateText" Text="尚未开始 · 面积与周长均满足误差且唯一匹配时发送产品类型" Foreground="#617798" TextWrapping="Wrap" Margin="0,5,0,0" />
+                        <WrapPanel x:Name="WorkflowParameterPanel" Margin="0,0,0,6">
+                            <Button x:Name="AutomaticEngineButton" Content="自动识别引擎 / YOLO 映射" Click="AutomaticEngine_Click" Margin="0,0,12,0" />
+                            <CheckBox x:Name="RequireFeedbackCheck" Content="机器人 v2 执行反馈" Margin="0,0,12,0" />
+                            <TextBlock Text="稳定采样数" VerticalAlignment="Center" />
+                            <TextBox x:Name="StableFramesBox" Width="40" Margin="6,0,12,0" />
+                            <TextBlock Text="确认/完成超时(s)" VerticalAlignment="Center" />
+                            <TextBox x:Name="FeedbackTimeoutBox" Width="40" Margin="6,0,6,0" />
+                            <TextBox x:Name="CompletionTimeoutBox" Width="40" />
+                        </WrapPanel>
+                        <Button x:Name="ResetWorkflowButton" Content="现场处理完成，复位异常" Click="ResetWorkflow_Click" HorizontalAlignment="Left" Margin="0,0,0,6" />
                     </StackPanel>
                 </Expander>
             </StackPanel>
         </Border>
         <Grid Margin="16">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="480" /><ColumnDefinition Width="12" /><ColumnDefinition Width="320" MinWidth="280" /></Grid.ColumnDefinitions>
-            <Border Background="White" CornerRadius="10" BorderBrush="#E1E7F0" BorderThickness="1" Padding="0">
+            <Border Background="White" CornerRadius="10" BorderBrush="#E1E7F0"
+                    BorderThickness="1" Padding="0">
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" Padding="16,12" BorderBrush="#E8EDF4" BorderThickness="0,0,0,1">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button Content="适应窗口" Command="{x:Static local:UiCommands.Fit}" Padding="9,4" MinHeight="28" FontSize="12" ToolTip="适应窗口 · Ctrl+0" />
-                                <Button Content="1:1" Command="{x:Static local:UiCommands.ActualSize}" Padding="9,4" MinHeight="28" Margin="0" ToolTip="实际尺寸 · Ctrl+1" />
-                            </StackPanel>
-                            <TextBlock Text="识别与分拣系统 · 图像工作区" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+                    <Border DockPanel.Dock="Top" Padding="16,12" BorderBrush="#E8EDF4"
+                            BorderThickness="0,0,0,1">
+                        <TextBlock Text="识别与分拣系统 · 图像工作区" FontWeight="SemiBold"
+                                   FontSize="15" VerticalAlignment="Center" />
+                    </Border>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="236" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="#FBFCFE" BorderBrush="#E8EDF4"
+                                BorderThickness="0,0,1,0" Padding="12">
+                            <Border.Resources>
+                                <Style TargetType="Button" BasedOn="{StaticResource WorkspaceButton}" />
+                            </Border.Resources>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel>
+                                    <UniformGrid Columns="2">
+                                        <Button Content="参数分类…" Tag="&#xE713;"
+                                                Command="{x:Static local:UiCommands.Settings}"
+                                                ToolTip="按滤波、边缘或轮廓分别设置" />
+                                        <Button Content="恢复原图" Tag="&#xE777;"
+                                                Command="{x:Static local:UiCommands.Reset}"
+                                                ToolTip="恢复原图 · Ctrl+R" />
+                                        <Button Content="YOLO 识别" Tag="&#xE721;"
+                                                Command="{x:Static local:UiCommands.YoloDetect}"
+                                                ToolTip="识别当前图片或相机采样帧 · Ctrl+Y" />
+                                        <Button Content="YOLO 参数"
+                                                Command="{x:Static local:UiCommands.YoloSettings}" />
+                                        <Button Content="YOLO 结果"
+                                                Command="{x:Static local:UiCommands.YoloResults}" />
+                                        <Button Content="灰度" Tag="&#xE790;"
+                                                Command="{x:Static local:UiCommands.Grayscale}"
+                                                ToolTip="查看灰度图；滤波、边缘和产品测量都会自动先转灰度" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="28" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Content="滤波" Tag="&#xE71C;" Margin="0,0,0,6"
+                                                    Command="{x:Static local:UiCommands.Filter}"
+                                                    ToolTip="图像滤波，类型可在设置中选择" />
+                                            <Button Grid.Column="1" Content="▾" Padding="0"
+                                                    Margin="2,0,6,6"
+                                                    Command="{x:Static local:UiCommands.FilterSettings}"
+                                                    ToolTip="滤波参数设置…"
+                                                    AutomationProperties.Name="滤波参数设置" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="28" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Content="边缘" Tag="&#xE7C5;" Margin="0,0,0,6"
+                                                    Command="{x:Static local:UiCommands.Edges}"
+                                                    ToolTip="使用设置中选定的边缘算子与阈值" />
+                                            <Button Grid.Column="1" Content="▾" Padding="0"
+                                                    Margin="2,0,6,6"
+                                                    Command="{x:Static local:UiCommands.EdgeSettings}"
+                                                    ToolTip="边缘参数设置…"
+                                                    AutomationProperties.Name="边缘参数设置" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="28" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Content="轮廓" Tag="&#xE7EF;" Margin="0,0,0,6"
+                                                    Command="{x:Static local:UiCommands.Contours}"
+                                                    ToolTip="轮廓提取" />
+                                            <Button Grid.Column="1" Content="▾" Padding="0"
+                                                    Margin="2,0,6,6"
+                                                    Command="{x:Static local:UiCommands.ContourSettings}"
+                                                    ToolTip="轮廓参数设置…"
+                                                    AutomationProperties.Name="轮廓参数设置" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="28" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Content="形态学" Margin="0,0,0,6"
+                                                    Command="{x:Static local:UiCommands.Morphology}"
+                                                    ToolTip="开、闭、腐蚀或膨胀" />
+                                            <Button Grid.Column="1" Content="▾" Padding="0"
+                                                    Margin="2,0,6,6"
+                                                    Command="{x:Static local:UiCommands.MorphologySettings}"
+                                                    ToolTip="形态学参数设置…"
+                                                    AutomationProperties.Name="形态学参数设置" />
+                                        </Grid>
+                                        <Button Content="直方图" Tag="&#xE9D2;"
+                                                Command="{x:Static local:UiCommands.Histogram}"
+                                                ToolTip="显示当前结果的灰度分布" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="28" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Content="模板匹配" Margin="0,0,0,6"
+                                                    Command="{x:Static local:UiCommands.Match}"
+                                                    ToolTip="基于模板搜索单个最佳匹配" />
+                                            <Button Grid.Column="1" Content="▾" Padding="0"
+                                                    Margin="2,0,6,6"
+                                                    Command="{x:Static local:UiCommands.MatchSettings}"
+                                                    ToolTip="模板匹配参数设置…"
+                                                    AutomationProperties.Name="模板匹配参数设置" />
+                                        </Grid>
+                                        <Button Content="适应窗口"
+                                                Command="{x:Static local:UiCommands.Fit}"
+                                                ToolTip="适应窗口 · Ctrl+0" />
+                                        <Button Content="1:1"
+                                                Command="{x:Static local:UiCommands.ActualSize}"
+                                                ToolTip="实际尺寸 · Ctrl+1" />
+                                    </UniformGrid>
+                                    <Separator Margin="0,6,6,10" />
+                                    <TextBlock Text="阈值 / 下限" Foreground="#6B7A90"
+                                               ToolTip="仅灰度阈值轮廓的固定阈值/区间模式使用；其他阈值请在轮廓或边缘设置中调整" />
+                                    <Slider x:Name="ThresholdSlider" Minimum="0" Maximum="255"
+                                            Value="160" SmallChange="1" LargeChange="10"
+                                            Margin="0,8,6,8"
+                                            ValueChanged="ThresholdSlider_ValueChanged" />
+                                    <Grid Margin="0,0,6,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="52" />
+                                            <ColumnDefinition Width="18" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="ThresholdBox" Text="160" Padding="7,5"
+                                                 LostFocus="ThresholdBox_LostFocus"
+                                                 KeyDown="ThresholdBox_KeyDown" />
+                                        <StackPanel Grid.Column="1">
+                                            <RepeatButton Content="▴" Height="16"
+                                                          Click="ThresholdUp_Click"
+                                                          IsEnabled="{Binding ElementName=ThresholdSlider, Path=IsEnabled}" />
+                                            <RepeatButton Content="▾" Height="16"
+                                                          Click="ThresholdDown_Click"
+                                                          IsEnabled="{Binding ElementName=ThresholdSlider, Path=IsEnabled}" />
+                                        </StackPanel>
+                                        <CheckBox x:Name="InvertCheck" Grid.Column="2"
+                                                  Content="暗色前景" IsChecked="True"
+                                                  VerticalAlignment="Center" Margin="12,0,0,0"
+                                                  Checked="InvertChanged" Unchecked="InvertChanged"
+                                                  ToolTip="白底深色产品开启；深底亮色产品关闭" />
+                                    </Grid>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                        <DockPanel Grid.Column="1">
+                            <Border DockPanel.Dock="Bottom" Padding="14,8" BorderBrush="#E8EDF4"
+                                    BorderThickness="0,1,0,0">
+                                <TextBox x:Name="PathText" IsReadOnly="True" BorderThickness="0"
+                                         Background="Transparent" Foreground="#7B889B"
+                                         FontSize="11" Padding="0" ToolTip="当前图像来源" />
+                            </Border>
+                            <Border Background="#F7F9FC" Margin="12" CornerRadius="6">
+                                <ScrollViewer x:Name="ImageScroll"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              VerticalScrollBarVisibility="Disabled">
+                                    <Grid>
+                                        <Image x:Name="PreviewImage" Stretch="Uniform" />
+                                        <StackPanel x:Name="EmptyHint" HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center" Margin="12">
+                                            <TextBlock Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets"
+                                                       FontSize="48" Foreground="#B7C5DA"
+                                                       HorizontalAlignment="Center" Margin="0,0,0,16" />
+                                            <TextBlock Text="开始一次图像检测" Foreground="#52647D"
+                                                       FontSize="18" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="打开图片、导入文件夹，或连接摄像头"
+                                                       Foreground="#8A98AB" Margin="0,9,0,0"
+                                                       HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       TextAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+                                </ScrollViewer>
+                            </Border>
                         </DockPanel>
-                    </Border>
-                    <Border DockPanel.Dock="Top" Background="#FBFCFE" Padding="14,10" BorderBrush="#E8EDF4" BorderThickness="0,0,0,1">
-                        <WrapPanel>
-                            <Button Content="参数分类…" Tag="&#xE713;" Command="{x:Static local:UiCommands.Settings}" ToolTip="打开参数分类入口，按滤波、边缘或轮廓分别设置" Margin="0,0,6,5" />
-                            <Button Content="恢复原图" Tag="&#xE777;" Command="{x:Static local:UiCommands.Reset}" ToolTip="恢复原图 · Ctrl+R" Margin="0,0,6,5" />
-                            <Button Content="灰度" Tag="&#xE790;" Command="{x:Static local:UiCommands.Grayscale}" ToolTip="查看灰度图；滤波、边缘和产品测量都会自动先转灰度" Margin="0,0,6,5" />
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="滤波" Tag="&#xE71C;" Command="{x:Static local:UiCommands.Filter}" ToolTip="图像滤波，类型可在设置中选择" Margin="0,0,0,5" />
-                                <Button Content="▾" Width="28" Padding="4,8" Margin="0,0,6,5" Command="{x:Static local:UiCommands.FilterSettings}" ToolTip="滤波参数设置…" AutomationProperties.Name="滤波参数设置" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="边缘" Tag="&#xE7C5;" Command="{x:Static local:UiCommands.Edges}" ToolTip="使用设置中选定的边缘算子与阈值" Margin="0,0,0,5" />
-                                <Button Content="▾" Width="28" Padding="4,8" Margin="0,0,6,5" Command="{x:Static local:UiCommands.EdgeSettings}" ToolTip="边缘参数设置…" AutomationProperties.Name="边缘参数设置" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="轮廓" Tag="&#xE7EF;" Command="{x:Static local:UiCommands.Contours}" ToolTip="轮廓提取" Margin="0,0,0,5" />
-                                <Button Content="▾" Width="28" Padding="4,8" Margin="0,0,6,5" Command="{x:Static local:UiCommands.ContourSettings}" ToolTip="轮廓参数设置…" AutomationProperties.Name="轮廓参数设置" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="形态学" Tag="&#xE8A7;" Command="{x:Static local:UiCommands.Morphology}" ToolTip="开、闭、腐蚀或膨胀" Margin="0,0,0,5" />
-                                <Button Content="▾" Width="28" Padding="4,8" Margin="0,0,6,5" Command="{x:Static local:UiCommands.MorphologySettings}" ToolTip="形态学参数设置…" AutomationProperties.Name="形态学参数设置" />
-                            </StackPanel>
-                            <Button Content="直方图" Tag="&#xE9D2;" Command="{x:Static local:UiCommands.Histogram}" ToolTip="显示当前结果的灰度分布" Margin="0,0,6,5" />
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="模板匹配" Tag="&#xE721;" Command="{x:Static local:UiCommands.Match}" ToolTip="基于模板搜索单个最佳匹配" Margin="0,0,0,5" />
-                                <Button Content="▾" Width="28" Padding="4,8" Margin="0,0,6,5" Command="{x:Static local:UiCommands.MatchSettings}" ToolTip="模板匹配参数设置…" AutomationProperties.Name="模板匹配参数设置" />
-                            </StackPanel>
-                        </WrapPanel>
-                    </Border>
-                    <Border DockPanel.Dock="Top" Padding="16,10" BorderBrush="#E8EDF4" BorderThickness="0,0,0,1">
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBlock Text="阈值 / 下限" ToolTip="仅灰度阈值轮廓的固定阈值/区间模式使用；Canny、梯度阈值和区间上限请在“轮廓设置”或“边缘设置”中设置" Foreground="#6B7A90" VerticalAlignment="Center" Margin="0,0,12,0" />
-                            <Slider x:Name="ThresholdSlider" Grid.Column="1" Minimum="0" Maximum="255" Value="160" SmallChange="1" LargeChange="10" VerticalAlignment="Center" Margin="0,0,12,0" ValueChanged="ThresholdSlider_ValueChanged" />
-                            <Grid Grid.Column="2" Margin="0,0,16,0">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="52" /><ColumnDefinition Width="18" /></Grid.ColumnDefinitions>
-                                <TextBox x:Name="ThresholdBox" Text="160" Padding="7,5" LostFocus="ThresholdBox_LostFocus" KeyDown="ThresholdBox_KeyDown" />
-                                <StackPanel Grid.Column="1">
-                                    <RepeatButton Content="▴" Height="16" Click="ThresholdUp_Click" IsEnabled="{Binding ElementName=ThresholdSlider, Path=IsEnabled}" />
-                                    <RepeatButton Content="▾" Height="16" Click="ThresholdDown_Click" IsEnabled="{Binding ElementName=ThresholdSlider, Path=IsEnabled}" />
-                                </StackPanel>
-                            </Grid>
-                            <CheckBox x:Name="InvertCheck" Grid.Column="3" Content="暗色前景" IsChecked="True" VerticalAlignment="Center" Checked="InvertChanged" Unchecked="InvertChanged" ToolTip="白底深色产品开启；深底亮色产品关闭" />
-                        </Grid>
-                    </Border>
-                    <Border DockPanel.Dock="Bottom" Padding="14,8" BorderBrush="#E8EDF4" BorderThickness="0,1,0,0">
-                        <TextBox x:Name="PathText" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="#7B889B" FontSize="11" Padding="0" ToolTip="当前图像来源" />
-                    </Border>
-                    <Border Background="#F7F9FC" Margin="12" CornerRadius="6">
-                        <ScrollViewer x:Name="ImageScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
-                            <Grid>
-                                <Image x:Name="PreviewImage" Stretch="Uniform" />
-                                <StackPanel x:Name="EmptyHint" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets" FontSize="48" Foreground="#B7C5DA" HorizontalAlignment="Center" Margin="0,0,0,16" />
-                                    <TextBlock Text="开始一次图像检测" Foreground="#52647D" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                                    <TextBlock Text="打开图片、导入文件夹，或连接摄像头" Foreground="#8A98AB" Margin="0,9,0,0" HorizontalAlignment="Center" />
-                                </StackPanel>
-                            </Grid>
-                        </ScrollViewer>
-                    </Border>
+                    </Grid>
                 </DockPanel>
             </Border>
             <TabControl Grid.Column="2" Background="White" BorderBrush="#E1E7F0">
@@ -466,6 +617,15 @@
                 <TabItem Header="运行记录">
                     <DockPanel Margin="8">
                         <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                            <Expander Header="运行状态与说明" IsExpanded="False" Margin="0,0,0,8">
+                                <StackPanel Margin="0,8,0,0">
+                                    <TextBlock Text="视觉触发：启动后先清空工位；稳定到料只发送一次，稳定空场后允许下一件。" TextWrapping="Wrap" Foreground="#617798" />
+                                    <TextBlock x:Name="RobotStateText" Text="机器人未连接 · TCP / UTF-8 JSON 行报文" Foreground="#617798" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                    <TextBlock x:Name="TwinExecutionStateText" Text="沙盘完成反馈仅代表仿真执行，不涉及实体设备。" Foreground="#617798" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                    <TextBlock x:Name="AutoStateText" Text="尚未开始 · 面积与周长均满足误差且唯一匹配时发送产品类型" Foreground="#617798" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                </StackPanel>
+                            </Expander>
+                            <Button Content="历史查询 / 图片追溯 / 统计" Click="OpenHistory_Click" Margin="0,0,0,8" />
                             <Button Content="导出完整运行日志" Command="{x:Static local:UiCommands.ExportRunLog}" Margin="0,0,0,8" />
                             <TextBlock Text="最近报文（TCP 已写入不等于机器人已执行）" FontSize="11" Foreground="#617798" TextWrapping="Wrap" />
                             <TextBox x:Name="LastRobotMessage" IsReadOnly="True" TextWrapping="Wrap" Height="80" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0" />
@@ -478,7 +638,26 @@
                                 <DataGridTextColumn Header="面积" Binding="{Binding Area}" Width="85" />
                                 <DataGridTextColumn Header="周长" Binding="{Binding Perimeter}" Width="85" />
                                 <DataGridTextColumn Header="结果" Binding="{Binding Result}" Width="240" />
-                                <DataGridTextColumn Header="发送" Binding="{Binding SendState}" Width="100" />
+                                <DataGridTextColumn Header="件编号" Binding="{Binding ItemId}" Width="130" />
+                                <DataGridTextColumn Header="流程状态" Binding="{Binding SendState}" Width="220" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+                <TabItem Header="连续检测">
+                    <DockPanel Margin="8">
+                        <TextBlock x:Name="ContinuousYoloText" DockPanel.Dock="Top" Text="选择 YOLO 自动引擎并开始自动识别。"
+                                   TextWrapping="Wrap" Margin="0,0,0,8" Foreground="#617798" />
+                        <DataGrid x:Name="ContinuousYoloGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="轨迹" Binding="{Binding TrackId}" Width="55" />
+                                <DataGridTextColumn Header="类别编号" Binding="{Binding Detection.ClassId}" Width="70" />
+                                <DataGridTextColumn Header="类别" Binding="{Binding Detection.Name}" Width="100" />
+                                <DataGridTextColumn Header="置信度" Binding="{Binding Detection.Confidence, StringFormat=P1}" Width="80" />
+                                <DataGridTextColumn Header="X" Binding="{Binding Detection.X}" Width="60" />
+                                <DataGridTextColumn Header="Y" Binding="{Binding Detection.Y}" Width="60" />
+                                <DataGridTextColumn Header="宽" Binding="{Binding Detection.Width}" Width="60" />
+                                <DataGridTextColumn Header="高" Binding="{Binding Detection.Height}" Width="60" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>

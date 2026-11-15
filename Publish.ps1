@@ -9,11 +9,11 @@ $project = Join-Path $PSScriptRoot 'Wpf\DigitalTwinIndustrialAutomationPlatform.
 $output = Join-Path $PSScriptRoot ('artifacts\publish\Release_' + (Get-Date -Format 'yyyyMMdd_HHmmss') + '_' + [Guid]::NewGuid().ToString('N').Substring(0,6))
 & dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:PublishTrimmed=false "-p:OpenCvRoot=$OpenCvRoot" -o $output
 if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
-foreach ($file in @('DigitalTwinIndustrialAutomationPlatform.NativeWpf.exe','DigitalTwin.Vision.Native.dll','opencv_world500.dll','opencv_videoio_ffmpeg500_64.dll')) {
+foreach ($file in @('DigitalTwinIndustrialAutomationPlatform.NativeWpf.exe','DigitalTwin.Vision.Native.dll','opencv_world500.dll','opencv_videoio_ffmpeg500_64.dll','models\yolo26n.onnx','models\yolo26n.names.txt','licenses\Ultralytics-AGPL-3.0.txt')) {
     if (-not (Test-Path -LiteralPath (Join-Path $output $file))) { throw "Publish output missing: $file" }
 }
 $licenses = Join-Path $output 'licenses'
-$null = New-Item -ItemType Directory -Path $licenses
+$null = New-Item -ItemType Directory -Force -Path $licenses
 Copy-Item -LiteralPath (Join-Path $OpenCvRoot 'LICENSE.txt') -Destination (Join-Path $licenses 'OpenCV-LICENSE.txt')
 Copy-Item -LiteralPath (Join-Path $OpenCvRoot 'LICENSE_FFMPEG.txt') -Destination (Join-Path $licenses 'FFmpeg-LICENSE.txt')
 Write-Host "Published: $output"

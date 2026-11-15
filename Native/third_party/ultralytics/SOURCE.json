@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/ultralytics/ultralytics",
+  "commit": "8abc86a9beedc03dd324c7e60bf184a11655c2f2",
+  "version": "8.4.207",
+  "local_source": "D:\\YOLO\\ultralytics",
+  "license": "AGPL-3.0",
+  "original_sha256": {
+    "common/yolo_postprocess.hpp": "f44bb524b1f47e20a1fe3685c1cac69eb286af13fe16fca31e80daebc2571571",
+    "OpenCV-DNN/inference.h": "0d4fb860f613eeae9b57c2b21536ffb17f0d0ffe5690a6417ec3a6ccff1a04da",
+    "common/yolo_types.hpp": "e96deca03a0b510e88dfbf98645c2c0a508466653e5bf4052ffef5c5971477fb",
+    "OpenCV-DNN/inference.cpp": "30bcce567e8faa13f1c43ac35a3fe1f4431148a3f73d44c06ad386a0b5b7536e",
+    "common/coco_names.hpp": "e6b5cfad064a28e54248ebb8ebb1c31917f4e337e1a7d0c5ab6413c2ad1b45eb",
+    "common/yolo_draw.hpp": "5ed5a37a688cd30238166dbf6f94ca7c07e4c947f7cd77aeece1f0165c58154a"
+  }
+}

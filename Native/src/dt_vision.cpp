@@ -1,4 +1,6 @@
 #include "dt_vision.h"
+#include "inference.h"
+#include "yolo_draw.hpp"
 
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
@@ -11,6 +13,9 @@
 #include <cstring>
 #include <limits>
 #include <memory>
+#include <iomanip>
+#include <locale>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -1154,4 +1159,238 @@ int32_t DT_CALL dt_camera_read(dt_camera camera, dt_image* output)
 void DT_CALL dt_camera_release(dt_camera camera)
 {
     delete static_cast<cv::VideoCapture*>(camera);
+}
+
+namespace
+{
+    /** @brief 转义类别名中的 JSON 控制字符，保留 UTF-8 字节。 */
+    std::string json_string(const std::string& value)
+    {
+        std::ostringstream text;
+        text << '"';
+        for (const unsigned char character : value)
+        {
+            if (character == '"' || character == '\\')
+            {
+                text << '\\' << character;
+            }
+            else if (character < 0x20)
+            {
+                text << "\\u" << std::hex << std::setw(4) << std::setfill('0')
+                     << static_cast<int>(character) << std::dec;
+            }
+            else
+            {
+                text << character;
+            }
+        }
+        text << '"';
+        return text.str();
+    }
+}
+
+int32_t DT_CALL dt_yolo_create(
+    const uint8_t* model,
+    int32_t length,
+    int32_t input_size,
+    int32_t task,
+    double confidence,
+    double iou,
+    const char* labels_utf8,
+    dt_yolo* output
+)
+{
+    if (output)
+    {
+        *output = nullptr;
+    }
+    return guarded(
+        [&]
+        {
+            require(model && length > 0 && output, "YOLO model or output is null");
+            require(
+                input_size >= 32 && input_size <= 2048 && input_size % 32 == 0,
+                "YOLO input size must be a multiple of 32 in [32, 2048]"
+            );
+            require(task >= 0 && task <= 6, "Invalid YOLO task");
+            require(
+                std::isfinite(confidence) && confidence > 0 && confidence <= 1 && std::isfinite(iou)
+                    && iou > 0 && iou <= 1,
+                "YOLO confidence and IoU must be in (0, 1]"
+            );
+            yolo::Config config;
+            config.model_bytes.assign(model, model + length);
+            config.imgsz = input_size;
+            config.conf = static_cast<float>(confidence);
+            config.iou = static_cast<float>(iou);
+            config.task = task == 0 ? yolo::Task::Unknown : static_cast<yolo::Task>(task - 1);
+            if (labels_utf8 && *labels_utf8)
+            {
+                std::istringstream lines(labels_utf8);
+                std::string line;
+                while (std::getline(lines, line))
+                {
+                    if (!line.empty() && line.back() == '\r')
+                    {
+                        line.pop_back();
+                    }
+                    config.names.push_back(line);
+                }
+            }
+            auto predictor = std::make_unique<yolo::Predictor>(config);
+            require(
+                predictor->task() != yolo::Task::Unknown,
+                "Cannot infer YOLO task; select it explicitly"
+            );
+            *output = predictor.release();
+        }
+    );
+}
+
+int32_t DT_CALL dt_yolo_predict(
+    dt_yolo session, dt_image source, dt_image* annotated, uint8_t** json, int32_t* length
+)
+{
+    // 两类资源都由本库分配；拒绝别名输出，防止覆盖已转移的句柄。
+    if (annotated)
+    {
+        *annotated = nullptr;
+    }
+    if (json)
+    {
+        *json = nullptr;
+    }
+    if (length)
+    {
+        *length = 0;
+    }
+    return guarded(
+        [&]
+        {
+            require(session && annotated && json && length, "YOLO session or output is null");
+            require(
+                static_cast<void*>(annotated) != static_cast<void*>(json)
+                    && static_cast<void*>(annotated) != static_cast<void*>(length)
+                    && static_cast<void*>(json) != static_cast<void*>(length),
+                "YOLO outputs overlap"
+            );
+            const auto& original = image_of(source);
+            auto canvas = std::make_unique<cv::Mat>();
+            if (original.channels() == 1)
+            {
+                cv::cvtColor(original, *canvas, cv::COLOR_GRAY2BGR);
+            }
+            else if (original.channels() == 4)
+            {
+                cv::cvtColor(original, *canvas, cv::COLOR_BGRA2BGR);
+            }
+            else
+            {
+                *canvas = original.clone();
+            }
+            auto& predictor = *static_cast<yolo::Predictor*>(session);
+            cv::Mat semantic;
+            const auto predictions = predictor.predict(*canvas, semantic);
+            const auto task = predictor.task();
+            std::ostringstream report;
+            report.imbue(std::locale::classic());
+            report << "{\"Task\":" << json_string(yolo::TaskName(task)) << ",\"Detections\":[";
+            bool first = true;
+            int classification_y = 28;
+            for (const auto& prediction : predictions)
+            {
+                require(
+                    prediction.class_id >= 0 && std::isfinite(prediction.confidence)
+                        && std::isfinite(prediction.angle),
+                    "YOLO returned invalid numeric values"
+                );
+                const auto& names = predictor.names();
+                const auto name = prediction.class_id < static_cast<int>(names.size())
+                                      ? names[prediction.class_id]
+                                      : std::to_string(prediction.class_id);
+                const auto label = yolo::Label(name, prediction.confidence);
+                const auto box = task == yolo::Task::Obb
+                                     ? prediction.box
+                                     : prediction.box & cv::Rect(0, 0, canvas->cols, canvas->rows);
+                if (!prediction.mask.empty())
+                {
+                    yolo::DrawMask(*canvas, prediction.mask, prediction.class_id);
+                }
+                if (!prediction.keypoints.empty())
+                {
+                    yolo::DrawPose(*canvas, prediction.keypoints, prediction.keypoint_scores);
+                }
+                if (task == yolo::Task::Classify)
+                {
+                    cv::putText(
+                        *canvas,
+                        label,
+                        {12, classification_y},
+                        cv::FONT_HERSHEY_SIMPLEX,
+                        0.7,
+                        {0, 255, 0},
+                        2,
+                        cv::LINE_AA
+                    );
+                    classification_y += 28;
+                }
+                else if (task == yolo::Task::Obb)
+                {
+                    const auto& raw = prediction.box;
+                    const cv::RotatedRect rotated(
+                        cv::Point2f(raw.x + raw.width * 0.5f, raw.y + raw.height * 0.5f),
+                        cv::Size2f(static_cast<float>(raw.width), static_cast<float>(raw.height)),
+                        prediction.angle * 180.0f / static_cast<float>(CV_PI)
+                    );
+                    yolo::DrawObb(*canvas, rotated, label, prediction.class_id);
+                }
+                else if (!box.empty())
+                {
+                    yolo::DrawBox(*canvas, box, label, prediction.class_id);
+                }
+                if (!first)
+                {
+                    report << ',';
+                }
+                first = false;
+                report << "{\"ClassId\":" << prediction.class_id
+                       << ",\"Name\":" << json_string(name)
+                       << ",\"Confidence\":" << prediction.confidence << ",\"X\":" << box.x
+                       << ",\"Y\":" << box.y << ",\"Width\":" << box.width
+                       << ",\"Height\":" << box.height << ",\"Angle\":" << prediction.angle
+                       << ",\"Keypoints\":[";
+                for (size_t index = 0; index < prediction.keypoints.size(); ++index)
+                {
+                    if (index > 0)
+                    {
+                        report << ',';
+                    }
+                    const auto& point = prediction.keypoints[index];
+                    report << "{\"X\":" << point.x << ",\"Y\":" << point.y
+                           << ",\"Confidence\":" << prediction.keypoint_scores[index] << '}';
+                }
+                report << "]}";
+            }
+            if (task == yolo::Task::Semantic)
+            {
+                yolo::DrawSemantic(*canvas, semantic);
+            }
+            report << "]}";
+            const auto text = report.str();
+            require(
+                text.size() <= static_cast<size_t>(std::numeric_limits<int32_t>::max()),
+                "YOLO report is too large"
+            );
+            auto buffer = std::make_unique<uint8_t[]>(text.size());
+            std::memcpy(buffer.get(), text.data(), text.size());
+            *length = static_cast<int32_t>(text.size());
+            *json = buffer.release();
+            *annotated = canvas.release();
+        }
+    );
+}
+
+void DT_CALL dt_yolo_release(dt_yolo session)
+{
+    delete static_cast<yolo::Predictor*>(session);
 }
