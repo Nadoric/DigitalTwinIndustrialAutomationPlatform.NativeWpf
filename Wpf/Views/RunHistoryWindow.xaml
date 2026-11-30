@@ -2,8 +2,11 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="运行追溯与统计" Width="1280" Height="860" MinWidth="980" MinHeight="680"
-        WindowStartupLocation="CenterOwner" Background="#F4F7FB" FontFamily="Microsoft YaHei UI" FontSize="13">
-    <Grid Margin="18" Background="#F4F7FB">
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource ThemeCanvasBrush}" Foreground="{DynamicResource ThemeTextBrush}" FontFamily="Microsoft YaHei UI" FontSize="13">
+    <Window.Resources>
+        <ResourceDictionary Source="../Themes/IndustrialTheme.xaml" />
+    </Window.Resources>
+    <Grid Margin="18" Background="{DynamicResource ThemeCanvasBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -34,13 +37,13 @@
                 <Button Content="查询 / 刷新" Click="Query_Click" Padding="12,4" />
             </WrapPanel>
             <TextBlock Text="日期留空查询全部；统计按件编号去重。旧版无件编号记录只计入采样数。当前运行需手动刷新。"
-                       Foreground="#617798" TextWrapping="Wrap" />
+                       Foreground="{StaticResource ThemeMutedBrush}" TextWrapping="Wrap" />
         </StackPanel>
         <Border Grid.Row="1" Background="White" Padding="12" Margin="0,12">
             <StackPanel>
                 <TextBlock x:Name="SummaryText" Text="正在读取历史记录…" FontSize="15" TextWrapping="Wrap" />
                 <TextBlock Text="识别率 = 稳定识别件数 / 到料件数；发送与完成分别统计。误判率须有人工复核标签后才能计算。"
-                           Foreground="#617798" Margin="0,6,0,0" TextWrapping="Wrap" />
+                           Foreground="{StaticResource ThemeMutedBrush}" Margin="0,6,0,0" TextWrapping="Wrap" />
                 <WrapPanel Margin="0,10,0,0">
                     <Button Content="上一页" Click="Previous_Click" Padding="10,4" />
                     <TextBlock x:Name="PageText" VerticalAlignment="Center" Margin="10,0" />
@@ -98,10 +101,10 @@
                         <Button Content="保存设置" Click="SaveSettings_Click" Padding="12,4" />
                     </WrapPanel>
                     <TextBlock Text="设置从下一次自动识别生效。运行开始与保存图片时按最旧优先清理证据图片；保留业务记录和参数快照。容量不足或保存失败时记录原因。"
-                               Margin="0,12,0,0" TextWrapping="Wrap" Foreground="#617798" />
+                               Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource ThemeMutedBrush}" />
                 </StackPanel>
             </TabItem>
         </TabControl>
-        <TextBlock Grid.Row="5" x:Name="NoticeText" Foreground="#617798" Margin="0,10,0,0" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="5" x:Name="NoticeText" Foreground="{StaticResource ThemeMutedBrush}" Margin="0,10,0,0" TextWrapping="Wrap" />
     </Grid>
 </Window>

@@ -3,27 +3,33 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="YOLO 模型与参数" Width="700" Height="610" MinWidth="620" MinHeight="540"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        FontFamily="Microsoft YaHei UI" FontSize="13" Background="#F3F5F9">
+        Foreground="{DynamicResource ThemeTextBrush}" FontFamily="Microsoft YaHei UI" FontSize="13" Background="{DynamicResource ThemeCanvasBrush}">
     <Window.Resources>
-        <Style TargetType="TextBox">
-            <Setter Property="Padding" Value="9,7" />
-            <Setter Property="Margin" Value="0,5,0,12" />
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Padding" Value="14,7" />
-            <Setter Property="Margin" Value="8,5,0,12" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Themes/IndustrialTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="TextBox" BasedOn="{StaticResource ThemedTextBox}">
+                <Setter Property="Padding" Value="9,7" />
+                <Setter Property="Margin" Value="0,5,0,12" />
+            </Style>
+            <Style TargetType="Button" BasedOn="{StaticResource ThemedButton}">
+                <Setter Property="Padding" Value="14,7" />
+                <Setter Property="Margin" Value="8,5,0,12" />
+            </Style>
+        </ResourceDictionary>
     </Window.Resources>
     <DockPanel Margin="24">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18">
             <TextBlock Text="YOLO 模型与参数" FontSize="22" FontWeight="SemiBold" />
             <TextBlock Text="使用 ONNX 模型识别当前图片或相机采样帧。" Margin="0,8,0,0"
-                       Foreground="SlateGray" TextWrapping="Wrap" />
+                       Foreground="{StaticResource ThemeMutedBrush}" TextWrapping="Wrap" />
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">
-            <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" />
+            <TextBlock x:Name="ErrorText" Foreground="{StaticResource ThemeErrorBrush}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="保存设置" IsDefault="True" Click="Save_Click" />
+                <Button Content="保存设置" IsDefault="True" Style="{StaticResource ThemedPrimaryButton}"
+                        Padding="14,7" Margin="8,5,0,12" Click="Save_Click" />
                 <Button Content="取消" IsCancel="True" />
             </StackPanel>
         </StackPanel>
@@ -62,8 +68,8 @@
                         <TextBox x:Name="IouBox" />
                     </StackPanel>
                 </Grid>
-                <Border Padding="12" Background="#EAF1FF" CornerRadius="6">
-                    <TextBlock TextWrapping="Wrap" Foreground="#334155"
+                <Border Padding="12" Background="{StaticResource ThemeAccentSoftBrush}" CornerRadius="6">
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource ThemeTextBrush}"
                                Text="输入边长须与模型导出尺寸一致。支持 batch=1、方形输入、FP32 模型。自定义模型请配置对应类别表。检测框面积不是轮廓面积；连续推理与产品映射在自动识别引擎中单独配置。" />
                 </Border>
             </StackPanel>

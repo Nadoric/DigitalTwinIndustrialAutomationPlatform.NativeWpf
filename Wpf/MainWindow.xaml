@@ -5,144 +5,175 @@
         xmlns:views="clr-namespace:DigitalTwinIndustrialAutomationPlatform.Views"
         xmlns:platform="clr-namespace:DigitalTwinIndustrialAutomationPlatform.Platform"
         Title="{x:Static platform:PlatformInfo.Name}" Icon="/DigitalTwinIndustrialAutomationPlatform.NativeWpf;component/Assets/PlatformIcon.ico" Width="1500" Height="940" MinWidth="1080" MinHeight="720"
-        Background="#F3F5F9" Foreground="#243247" FontFamily="Microsoft YaHei UI" FontSize="13"
+        Background="{DynamicResource ThemeCanvasBrush}" Foreground="{DynamicResource ThemeTextBrush}" FontFamily="Microsoft YaHei UI" FontSize="13"
         Closing="Window_Closing" WindowStyle="None" ResizeMode="CanResize">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BooleanVisibility" />
-        <SolidColorBrush x:Key="Accent" Color="#2563EB" />
-        <Style x:Key="RecognitionSectionHeading" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#243247" />
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="White" /><Setter Property="Foreground" Value="#34445D" />
-            <Setter Property="BorderBrush" Value="#DCE3EC" /><Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="12,8" /><Setter Property="Margin" Value="0,0,6,0" />
-            <Setter Property="MinHeight" Value="36" /><Setter Property="Cursor" Value="Hand" />
-            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock x:Name="Glyph" Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="15" Margin="0,0,7,0" VerticalAlignment="Center" />
-                                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
-                            </StackPanel>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/IndustrialTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanVisibility" />
+            <Style x:Key="RecognitionSectionHeading" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{StaticResource ThemeTextBrush}" />
+            </Style>
+            <Style TargetType="Button" BasedOn="{StaticResource ThemedButton}">
+                <Setter Property="Background" Value="White" /><Setter Property="Foreground" Value="{StaticResource ThemeTextBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource ThemeBorderBrush}" /><Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="12,8" /><Setter Property="Margin" Value="0,0,6,0" />
+                <Setter Property="MinHeight" Value="36" /><Setter Property="Cursor" Value="Hand" />
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock x:Name="Glyph" Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="15" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                    <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Tag" Value="{x:Null}"><Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" /></Trigger>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{StaticResource ThemeAccentSoftBrush}" /><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource ThemeAccentBorderBrush}" /></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="{StaticResource ThemeAccentSoftStrongBrush}" /></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Accent}" /></Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Surface" Property="Background" Value="{StaticResource ThemeDisabledSurfaceBrush}" />
+                                    <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource ThemeDisabledBorderBrush}" />
+                                    <Setter Property="Foreground" Value="{StaticResource ThemeDisabledTextBrush}" />
+                                    <Setter Property="Cursor" Value="Arrow" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="WorkspaceButton" TargetType="Button"
+                   BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Padding" Value="6,8" />
+                <Setter Property="Margin" Value="0,0,6,6" />
+            </Style>
+            <Style x:Key="WorkspaceAccentButton" TargetType="Button" BasedOn="{StaticResource WorkspaceButton}">
+                <Setter Property="Background" Value="{StaticResource ThemeAccentSoftBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                <Setter Property="BorderBrush" Value="{StaticResource ThemeAccentBorderBrush}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Background" Value="{StaticResource Accent}" /><Setter Property="Foreground" Value="White" />
+                <Setter Property="BorderBrush" Value="{StaticResource Accent}" /><Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="PrimarySurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <ContentPresenter VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="PrimarySurface" Property="Background" Value="{StaticResource ThemeAccentHoverBrush}" /></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="PrimarySurface" Property="Background" Value="{StaticResource ThemeAccentPressedBrush}" /></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="PrimarySurface" Property="BorderBrush" Value="{StaticResource ThemeAccentBorderBrush}" /><Setter TargetName="PrimarySurface" Property="BorderThickness" Value="2" /></Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="PrimarySurface" Property="Background" Value="{StaticResource ThemeDisabledSurfaceBrush}" />
+                                    <Setter TargetName="PrimarySurface" Property="BorderBrush" Value="{StaticResource ThemeDisabledBorderBrush}" />
+                                    <Setter Property="Foreground" Value="{StaticResource ThemeDisabledTextBrush}" />
+                                    <Setter Property="Cursor" Value="Arrow" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="CaptionButton" TargetType="Button">
+                <Setter Property="Width" Value="48" /><Setter Property="Height" Value="46" />
+                <Setter Property="Margin" Value="0" /><Setter Property="Padding" Value="0" />
+                <Setter Property="Foreground" Value="{StaticResource ThemeNavigationTextBrush}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="CaptionSurface" Background="{TemplateBinding Background}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="CaptionSurface" Property="Background" Value="{StaticResource ThemeNavigationHoverBrush}" /></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="CaptionSurface" Property="Background" Value="{StaticResource ThemeNavigationHoverBrush}" /></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="TextBox" BasedOn="{StaticResource ThemedTextBox}">
+                <Setter Property="Padding" Value="10,7" /><Setter Property="BorderBrush" Value="{StaticResource ThemeBorderBrush}" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{StaticResource ThemeTextBrush}" /><Setter Property="Background" Value="White" />
+            </Style>
+            <Style TargetType="MenuItem"><Setter Property="Padding" Value="12,7" /></Style>
+            <Style TargetType="DataGridColumnHeader">
+                <Setter Property="Background" Value="{StaticResource ThemeSubtleBrush}" /><Setter Property="Foreground" Value="{StaticResource ThemeMutedBrush}" />
+                <Setter Property="FontSize" Value="12" /><Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Padding" Value="12,10" /><Setter Property="BorderThickness" Value="0,0,0,1" /><Setter Property="BorderBrush" Value="{StaticResource ThemeBorderBrush}" />
+            </Style>
+            <Style TargetType="DataGridCell">
+                <Setter Property="Padding" Value="12,0" /><Setter Property="BorderThickness" Value="0" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell">
+                    <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"><ContentPresenter VerticalAlignment="Center" /></Border>
+                </ControlTemplate></Setter.Value></Setter>
+                <Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource ThemeAccentSoftBrush}" /><Setter Property="Foreground" Value="{StaticResource ThemeAccentHoverBrush}" /></Trigger></Style.Triggers>
+            </Style>
+            <Style TargetType="DataGridRow">
+                <Setter Property="ToolTip" Value="{Binding FullPath}" />
+                <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource ThemeAccentSoftBrush}" /></Trigger></Style.Triggers>
+            </Style>
+            <Style x:Key="ToolGroupLabel" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="11" /><Setter Property="Foreground" Value="{StaticResource ThemeHintBrush}" />
+                <Setter Property="Margin" Value="0,0,0,7" />
+            </Style>
+            <Style x:Key="NavigationItem" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{StaticResource ThemeNavigationTextBrush}" /><Setter Property="Margin" Value="10,3" />
+                <Setter Property="Padding" Value="14,13" /><Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="Template"><Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="NavSurface" Background="Transparent" CornerRadius="7" Padding="{TemplateBinding Padding}"
+                                BorderThickness="3,0,0,0" BorderBrush="Transparent">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="Tag" Value="{x:Null}"><Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" /></Trigger>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#EEF4FF" /><Setter TargetName="Surface" Property="BorderBrush" Value="#9DB9F5" /></Trigger>
-                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="#DFEAFE" /></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#2563EB" /></Trigger>
-                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.4" /><Setter Property="Cursor" Value="Arrow" /></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NavSurface" Property="Background" Value="{StaticResource ThemeNavigationHoverBrush}" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="NavSurface" Property="Background"
+                                        Value="{StaticResource ThemeNavigationSelectedBrush}" />
+                                <Setter TargetName="NavSurface" Property="BorderBrush"
+                                        Value="{StaticResource ThemeNavigationAccentBrush}" />
+                                <Setter Property="Foreground"
+                                        Value="{StaticResource ThemeAccentPressedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="NavSurface" Property="BorderBrush" Value="{StaticResource ThemeNavigationAccentBrush}" /><Setter TargetName="NavSurface" Property="BorderThickness" Value="1" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="NavSurface" Property="Opacity" Value="0.45" /></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="WorkspaceButton" TargetType="Button"
-               BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Padding" Value="6,8" />
-            <Setter Property="Margin" Value="0,0,6,6" />
-        </Style>
-        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="#2563EB" /><Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderBrush" Value="#2563EB" /><Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="PrimarySurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <ContentPresenter VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="PrimarySurface" Property="Background" Value="#1D4ED8" /></Trigger>
-                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="PrimarySurface" Property="Background" Value="#1E40AF" /></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="PrimarySurface" Property="BorderBrush" Value="#93C5FD" /><Setter TargetName="PrimarySurface" Property="BorderThickness" Value="2" /></Trigger>
-                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="PrimarySurface" Property="Opacity" Value="0.4" /><Setter Property="Cursor" Value="Arrow" /></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="CaptionButton" TargetType="Button">
-            <Setter Property="Width" Value="48" /><Setter Property="Height" Value="46" />
-            <Setter Property="Margin" Value="0" /><Setter Property="Padding" Value="0" />
-            <Setter Property="Foreground" Value="White" /><Setter Property="Background" Value="Transparent" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="CaptionSurface" Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="CaptionSurface" Property="Background" Value="#334155" /></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="CaptionSurface" Property="Background" Value="#475569" /></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style TargetType="TextBox">
-            <Setter Property="Padding" Value="10,7" /><Setter Property="BorderBrush" Value="#DCE3EC" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Foreground" Value="#243247" /><Setter Property="Background" Value="White" />
-        </Style>
-        <Style TargetType="MenuItem"><Setter Property="Padding" Value="12,7" /></Style>
-        <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#F7F9FC" /><Setter Property="Foreground" Value="#6B7A90" />
-            <Setter Property="FontSize" Value="12" /><Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Padding" Value="12,10" /><Setter Property="BorderThickness" Value="0,0,0,1" /><Setter Property="BorderBrush" Value="#E8EDF4" />
-        </Style>
-        <Style TargetType="DataGridCell">
-            <Setter Property="Padding" Value="12,0" /><Setter Property="BorderThickness" Value="0" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell">
-                <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"><ContentPresenter VerticalAlignment="Center" /></Border>
-            </ControlTemplate></Setter.Value></Setter>
-            <Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#EAF1FF" /><Setter Property="Foreground" Value="#1D4ED8" /></Trigger></Style.Triggers>
-        </Style>
-        <Style TargetType="DataGridRow">
-            <Setter Property="ToolTip" Value="{Binding FullPath}" />
-            <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#F0F5FF" /></Trigger></Style.Triggers>
-        </Style>
-        <Style x:Key="ToolGroupLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11" /><Setter Property="Foreground" Value="#7B889B" />
-            <Setter Property="Margin" Value="0,0,0,7" />
-        </Style>
-        <Style x:Key="NavigationItem" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="#D6E0EC" /><Setter Property="Margin" Value="10,3" />
-            <Setter Property="Padding" Value="14,13" /><Setter Property="Cursor" Value="Hand" />
-            <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Template"><Setter.Value>
-                <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="NavSurface" Background="Transparent" CornerRadius="7" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NavSurface" Property="Background" Value="#456B94" /></Trigger>
-                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="NavSurface" Property="Background" Value="#5279A4" /><Setter Property="Foreground" Value="White" /></Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="NavSurface" Property="BorderBrush" Value="#60A5FA" /><Setter TargetName="NavSurface" Property="BorderThickness" Value="1" /></Trigger>
-                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="NavSurface" Property="Opacity" Value="0.45" /></Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value></Setter>
-        </Style>
+                </Setter.Value></Setter>
+            </Style>
+        </ResourceDictionary>
     </Window.Resources>
-    <DockPanel>
-        <Grid DockPanel.Dock="Top" Height="46" Background="#365B84">
+    <DockPanel Background="{DynamicResource ThemeCanvasBrush}">
+        <Grid DockPanel.Dock="Top" Height="46" Background="{StaticResource ThemeNavigationBrush}">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,160,0">
                 <Image Source="/DigitalTwinIndustrialAutomationPlatform.NativeWpf;component/Assets/PlatformIcon.png" Width="26" Height="26" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="平台图标" />
-                <TextBlock Text="{x:Static platform:PlatformInfo.Name}" Foreground="White" FontSize="14" FontWeight="SemiBold" />
-                <TextBlock Text="/  模块化工业应用工作台" Foreground="#D0DCE9" FontSize="12" Margin="16,2,0,0" />
+                <TextBlock Text="{x:Static platform:PlatformInfo.Name}" FontSize="14"
+                           Foreground="{StaticResource ThemeTextBrush}" FontWeight="SemiBold" />
+                <TextBlock Text="/  模块化工业应用工作台" FontSize="12" Margin="16,2,0,0"
+                           Foreground="{StaticResource ThemeNavigationMutedBrush}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource CaptionButton}" Content="—" ToolTip="最小化" WindowChrome.IsHitTestVisibleInChrome="True" Click="Minimize_Click" />
@@ -150,26 +181,27 @@
                 <Button Style="{StaticResource CaptionButton}" Content="✕" ToolTip="退出" WindowChrome.IsHitTestVisibleInChrome="True" Command="{x:Static local:UiCommands.Exit}" />
             </StackPanel>
         </Grid>
-        <Border DockPanel.Dock="Bottom" Background="White" Padding="18,9" BorderBrush="#E1E7F0" BorderThickness="0,1,0,0">
+        <Border DockPanel.Dock="Bottom" Background="White" Padding="18,9" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,1,0,0">
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <TextBlock x:Name="StatusText" Text="就绪 · 打开图片或文件夹开始检测" FontSize="12" Foreground="#6B7A90" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <ProgressBar x:Name="BusyIndicator" Grid.Column="1" Width="80" Height="3" IsIndeterminate="True" Visibility="Collapsed" Margin="16,0" />
-                <Border Grid.Column="2" Background="#F0F5FF" CornerRadius="10" Padding="9,3" Margin="16,0,0,0">
-                    <TextBlock x:Name="ActivityText" Text="待命" Foreground="#2563EB" FontSize="11" />
+                <TextBlock x:Name="StatusText" Text="就绪 · 打开图片或文件夹开始检测" FontSize="12" Foreground="{StaticResource ThemeMutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <ProgressBar Foreground="{StaticResource Accent}" x:Name="BusyIndicator" Grid.Column="1" Width="80" Height="3" IsIndeterminate="True" Visibility="Collapsed" Margin="16,0" />
+                <Border Grid.Column="2" Background="{StaticResource ThemeAccentSoftBrush}" CornerRadius="10" Padding="9,3" Margin="16,0,0,0">
+                    <TextBlock x:Name="ActivityText" Text="待命" Foreground="{StaticResource Accent}" FontSize="11" />
                 </Border>
             </Grid>
         </Border>
         <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="192" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-            <Border Background="#365B84">
+            <Border Background="{StaticResource ThemeNavigationBrush}"
+                    BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,0,1,0">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Bottom" Text="统一平台 · 模块应用" Foreground="#C0D0E2" FontSize="11" Margin="22,16,0,22" />
+                    <TextBlock DockPanel.Dock="Bottom" Text="统一平台 · 模块应用" Foreground="{StaticResource ThemeNavigationMutedBrush}" FontSize="11" Margin="22,16,0,22" />
                     <StackPanel x:Name="NavigationPanel" Margin="0,16,0,0">
                         <RadioButton x:Name="HomeNavigation" Style="{StaticResource NavigationItem}" GroupName="MainNavigation" Tag="Home" Click="Navigation_Click" AutomationProperties.Name="首页">
                             <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,12,0" VerticalAlignment="Center" /><TextBlock Text="首页" /></StackPanel>
                         </RadioButton>
-                        <TextBlock Text="应用模块" Foreground="#C0D0E2" FontSize="10" Margin="24,16,0,6" />
+                        <TextBlock Text="应用模块" Foreground="{StaticResource ThemeNavigationMutedBrush}" FontSize="10" Margin="24,16,0,6" />
                         <ItemsControl x:Name="ModuleNavigation">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type platform:ModuleEntry}">
@@ -183,7 +215,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="平台" Foreground="#C0D0E2" FontSize="10" Margin="24,16,0,6" />
+                        <TextBlock Text="平台" Foreground="{StaticResource ThemeNavigationMutedBrush}" FontSize="10" Margin="24,16,0,6" />
                         <RadioButton x:Name="SettingsNavigation" Style="{StaticResource NavigationItem}" GroupName="MainNavigation" Tag="Settings" Click="Navigation_Click" AutomationProperties.Name="设置">
                             <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,12,0" VerticalAlignment="Center" /><TextBlock Text="设置" /></StackPanel>
                         </RadioButton>
@@ -195,7 +227,7 @@
             </Border>
             <Grid x:Name="PageHost" Grid.Column="1">
                 <DockPanel x:Name="WorkspacePage" Visibility="Collapsed">
-        <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E1E7F0" BorderThickness="0,0,0,1">
+        <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,0,0,1">
             <Menu Background="White" Padding="8,0" FontSize="13">
                 <MenuItem Header="文件(_F)">
                     <MenuItem Header="打开图片…" Command="{x:Static local:UiCommands.Open}" />
@@ -264,7 +296,7 @@
                 <MenuItem Header="帮助(_H)"><MenuItem Header="使用说明…" Command="{x:Static local:UiCommands.Help}" /></MenuItem>
             </Menu>
         </Border>
-        <Border DockPanel.Dock="Top" Background="White" Padding="18,12" BorderBrush="#E1E7F0" BorderThickness="0,0,0,1">
+        <Border DockPanel.Dock="Top" Background="White" Padding="18,12" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,0,0,1">
             <Grid x:Name="ActionToolbar">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <WrapPanel VerticalAlignment="Center">
@@ -292,7 +324,7 @@
                 </StackPanel>
             </Grid>
         </Border>
-        <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E1E7F0" BorderThickness="0,0,0,1" Padding="16,10">
+        <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,0,0,1" Padding="16,10">
             <StackPanel>
                 <WrapPanel>
                     <TextBlock Text="产品建档" Style="{StaticResource RecognitionSectionHeading}"
@@ -302,9 +334,9 @@
                     <Button Content="滤波 + 轮廓测量" Tag="&#xE9D9;" Command="{x:Static local:UiCommands.MeasureProduct}" Margin="0,0,6,6" />
                     <Button Content="保存产品类" Tag="&#xE74E;" Command="{x:Static local:UiCommands.SaveProduct}" Margin="0,0,6,6" />
                     <Button Content="加载产品库" Tag="&#xE8B7;" Command="{x:Static local:UiCommands.LoadProducts}" Margin="0,0,6,6" />
-                    <TextBlock x:Name="MeasurementText" TextWrapping="Wrap" Text="拍照或导入单个产品图像，再提取面积与周长" Foreground="#617798" VerticalAlignment="Center" Margin="8,0,0,6" />
+                    <TextBlock x:Name="MeasurementText" TextWrapping="Wrap" Text="拍照或导入单个产品图像，再提取面积与周长" Foreground="{StaticResource ThemeMutedBrush}" VerticalAlignment="Center" Margin="8,0,0,6" />
                 </WrapPanel>
-                <TextBlock x:Name="CameraStateText" Text="相机未选择" Foreground="#617798" TextWrapping="Wrap" Margin="0,5,0,0" />
+                <TextBlock x:Name="CameraStateText" Text="相机未选择" Foreground="{StaticResource ThemeMutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0" />
                 <Expander IsExpanded="True" Margin="0,6,0,0">
                     <Expander.Header>
                         <TextBlock Text="机器人连接与循环识别参数"
@@ -349,10 +381,10 @@
         </Border>
         <Grid Margin="16">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="480" /><ColumnDefinition Width="12" /><ColumnDefinition Width="320" MinWidth="280" /></Grid.ColumnDefinitions>
-            <Border Background="White" CornerRadius="10" BorderBrush="#E1E7F0"
+            <Border Background="White" CornerRadius="10" BorderBrush="{StaticResource ThemeBorderBrush}"
                     BorderThickness="1" Padding="0">
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" Padding="16,12" BorderBrush="#E8EDF4"
+                    <Border DockPanel.Dock="Top" Padding="16,12" BorderBrush="{StaticResource ThemeBorderBrush}"
                             BorderThickness="0,0,0,1">
                         <TextBlock Text="识别与分拣系统 · 图像工作区" FontWeight="SemiBold"
                                    FontSize="15" VerticalAlignment="Center" />
@@ -362,7 +394,7 @@
                             <ColumnDefinition Width="236" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Background="#FBFCFE" BorderBrush="#E8EDF4"
+                        <Border Grid.Column="0" Background="{StaticResource ThemeSubtleBrush}" BorderBrush="{StaticResource ThemeBorderBrush}"
                                 BorderThickness="0,0,1,0" Padding="12">
                             <Border.Resources>
                                 <Style TargetType="Button" BasedOn="{StaticResource WorkspaceButton}" />
@@ -377,7 +409,7 @@
                                         <Button Content="恢复原图" Tag="&#xE777;"
                                                 Command="{x:Static local:UiCommands.Reset}"
                                                 ToolTip="恢复原图 · Ctrl+R" />
-                                        <Button Content="YOLO 识别" Tag="&#xE721;"
+                                        <Button Content="YOLO 识别" Tag="&#xE721;" Style="{StaticResource WorkspaceAccentButton}"
                                                 Command="{x:Static local:UiCommands.YoloDetect}"
                                                 ToolTip="识别当前图片或相机采样帧 · Ctrl+Y" />
                                         <Button Content="YOLO 参数"
@@ -468,7 +500,7 @@
                                                 ToolTip="实际尺寸 · Ctrl+1" />
                                     </UniformGrid>
                                     <Separator Margin="0,6,6,10" />
-                                    <TextBlock Text="阈值 / 下限" Foreground="#6B7A90"
+                                    <TextBlock Text="阈值 / 下限" Foreground="{StaticResource ThemeMutedBrush}"
                                                ToolTip="仅灰度阈值轮廓的固定阈值/区间模式使用；其他阈值请在轮廓或边缘设置中调整" />
                                     <Slider x:Name="ThresholdSlider" Minimum="0" Maximum="255"
                                             Value="160" SmallChange="1" LargeChange="10"
@@ -501,13 +533,13 @@
                             </ScrollViewer>
                         </Border>
                         <DockPanel Grid.Column="1">
-                            <Border DockPanel.Dock="Bottom" Padding="14,8" BorderBrush="#E8EDF4"
+                            <Border DockPanel.Dock="Bottom" Padding="14,8" BorderBrush="{StaticResource ThemeBorderBrush}"
                                     BorderThickness="0,1,0,0">
                                 <TextBox x:Name="PathText" IsReadOnly="True" BorderThickness="0"
-                                         Background="Transparent" Foreground="#7B889B"
+                                         Background="Transparent" Foreground="{StaticResource ThemeHintBrush}"
                                          FontSize="11" Padding="0" ToolTip="当前图像来源" />
                             </Border>
-                            <Border Background="#F7F9FC" Margin="12" CornerRadius="6">
+                            <Border Background="{StaticResource ThemeInsetBrush}" Margin="12" CornerRadius="6">
                                 <ScrollViewer x:Name="ImageScroll"
                                               HorizontalScrollBarVisibility="Disabled"
                                               VerticalScrollBarVisibility="Disabled">
@@ -516,13 +548,13 @@
                                         <StackPanel x:Name="EmptyHint" HorizontalAlignment="Center"
                                                     VerticalAlignment="Center" Margin="12">
                                             <TextBlock Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets"
-                                                       FontSize="48" Foreground="#B7C5DA"
+                                                       FontSize="48" Foreground="{StaticResource ThemeAccentBorderBrush}"
                                                        HorizontalAlignment="Center" Margin="0,0,0,16" />
-                                            <TextBlock Text="开始一次图像检测" Foreground="#52647D"
+                                            <TextBlock Text="开始一次图像检测" Foreground="{StaticResource ThemeMutedBrush}"
                                                        FontSize="18" FontWeight="SemiBold"
                                                        HorizontalAlignment="Center" />
                                             <TextBlock Text="打开图片、导入文件夹，或连接摄像头"
-                                                       Foreground="#8A98AB" Margin="0,9,0,0"
+                                                       Foreground="{StaticResource ThemeHintBrush}" Margin="0,9,0,0"
                                                        HorizontalAlignment="Center" TextWrapping="Wrap"
                                                        TextAlignment="Center" />
                                         </StackPanel>
@@ -533,17 +565,17 @@
                     </Grid>
                 </DockPanel>
             </Border>
-            <TabControl Grid.Column="2" Background="White" BorderBrush="#E1E7F0">
+            <TabControl Grid.Column="2" Background="White" BorderBrush="{StaticResource ThemeBorderBrush}">
                 <TabItem Header="产品类">
                     <DockPanel Margin="10">
                         <StackPanel x:Name="ProductEditorPanel" DockPanel.Dock="Top">
-                            <TextBlock Text="产品名称" Foreground="#617798" Margin="0,0,0,6" />
+                            <TextBlock Text="产品名称" Foreground="{StaticResource ThemeMutedBrush}" Margin="0,0,0,6" />
                             <TextBox x:Name="ProductNameBox" MaxLength="80" ToolTip="自定义产品名称，最多80个字符" />
                             <DockPanel Margin="0,8,0,8">
                                 <Button DockPanel.Dock="Right" Content="目录" Command="{x:Static local:UiCommands.ChooseProductDirectory}" Margin="6,0,0,0" />
                                 <TextBox x:Name="ProductDirectoryBox" IsReadOnly="True" ToolTip="产品类保存根目录" />
                             </DockPanel>
-                            <TextBlock x:Name="ProductLibraryStatus" Text="0 个产品类" Foreground="#617798" Margin="0,0,0,8" TextWrapping="Wrap" />
+                            <TextBlock x:Name="ProductLibraryStatus" Text="0 个产品类" Foreground="{StaticResource ThemeMutedBrush}" Margin="0,0,0,8" TextWrapping="Wrap" />
                         </StackPanel>
                         <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                             <Button Content="载入样本" Command="{x:Static local:UiCommands.UseProduct}" Padding="8,6" />
@@ -573,11 +605,11 @@
                     </DockPanel>
                 </TabItem>
                 <TabItem Header="图片文件">
-            <Border Background="White" BorderBrush="#E1E7F0" BorderThickness="1" CornerRadius="10">
+            <Border Background="White" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="10">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="16,14,16,12">
                         <DockPanel Margin="0,0,0,14">
-                            <TextBlock x:Name="FilesSummary" DockPanel.Dock="Right" Text="0 个文件" Foreground="#8A98AB" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock x:Name="FilesSummary" DockPanel.Dock="Right" Text="0 个文件" Foreground="{StaticResource ThemeHintBrush}" FontSize="12" VerticalAlignment="Center" />
                             <TextBlock Text="文件资源" FontSize="15" FontWeight="SemiBold" />
                         </DockPanel>
                         <DockPanel>
@@ -585,7 +617,7 @@
                             <TextBox x:Name="SearchBox" MinWidth="100" KeyDown="SearchBox_KeyDown" ToolTip="按文件名或路径搜索 · Ctrl+L 聚焦 · 回车搜索" />
                         </DockPanel>
                     </StackPanel>
-                    <Border DockPanel.Dock="Bottom" Padding="14,12" BorderBrush="#E8EDF4" BorderThickness="0,1,0,0">
+                    <Border DockPanel.Dock="Bottom" Padding="14,12" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="0,1,0,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="导出记录" Tag="&#xE898;" Command="{x:Static local:UiCommands.Export}" Margin="6,0,0,0" Padding="10,7" ToolTip="导出 CSV · Ctrl+Shift+E" />
                             <Button Content="检测统计" Tag="&#xE9D2;" Command="{x:Static local:UiCommands.Statistics}" Margin="0" Padding="10,7" />
@@ -593,7 +625,7 @@
                     </Border>
                     <DataGrid x:Name="FilesGrid" Margin="0,0,0,6" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                               SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column" RowHeight="42" ColumnHeaderHeight="38"
-                              Background="White" BorderThickness="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F0F3F8"
+                              Background="White" BorderThickness="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource ThemeBorderBrush}"
                               SelectionChanged="FilesGrid_SelectionChanged" LoadingRow="FilesGrid_LoadingRow" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="文件名称" Binding="{Binding Name}" Width="*" MinWidth="105" />
@@ -610,15 +642,15 @@
                         <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                             <Expander Header="运行状态与说明" IsExpanded="False" Margin="0,0,0,8">
                                 <StackPanel Margin="0,8,0,0">
-                                    <TextBlock Text="视觉触发：启动后先清空工位；稳定到料只发送一次，稳定空场后允许下一件。" TextWrapping="Wrap" Foreground="#617798" />
-                                    <TextBlock x:Name="RobotStateText" Text="机器人未连接 · TCP / UTF-8 JSON 行报文" Foreground="#617798" TextWrapping="Wrap" Margin="0,5,0,0" />
-                                    <TextBlock x:Name="TwinExecutionStateText" Text="沙盘完成反馈仅代表仿真执行，不涉及实体设备。" Foreground="#617798" TextWrapping="Wrap" Margin="0,5,0,0" />
-                                    <TextBlock x:Name="AutoStateText" Text="尚未开始 · 面积与周长均满足误差且唯一匹配时发送产品类型" Foreground="#617798" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                    <TextBlock Text="视觉触发：启动后先清空工位；稳定到料只发送一次，稳定空场后允许下一件。" TextWrapping="Wrap" Foreground="{StaticResource ThemeMutedBrush}" />
+                                    <TextBlock x:Name="RobotStateText" Text="机器人未连接 · TCP / UTF-8 JSON 行报文" Foreground="{StaticResource ThemeMutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                    <TextBlock x:Name="TwinExecutionStateText" Text="沙盘完成反馈仅代表仿真执行，不涉及实体设备。" Foreground="{StaticResource ThemeMutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                    <TextBlock x:Name="AutoStateText" Text="尚未开始 · 面积与周长均满足误差且唯一匹配时发送产品类型" Foreground="{StaticResource ThemeMutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0" />
                                 </StackPanel>
                             </Expander>
                             <Button Content="历史查询 / 图片追溯 / 统计" Click="OpenHistory_Click" Margin="0,0,0,8" />
                             <Button Content="导出完整运行日志" Command="{x:Static local:UiCommands.ExportRunLog}" Margin="0,0,0,8" />
-                            <TextBlock Text="最近报文（TCP 已写入不等于机器人已执行）" FontSize="11" Foreground="#617798" TextWrapping="Wrap" />
+                            <TextBlock Text="最近报文（TCP 已写入不等于机器人已执行）" FontSize="11" Foreground="{StaticResource ThemeMutedBrush}" TextWrapping="Wrap" />
                             <TextBox x:Name="LastRobotMessage" IsReadOnly="True" TextWrapping="Wrap" Height="80" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0" />
                         </StackPanel>
                         <DataGrid x:Name="RunRecordsGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" RowHeight="34">
@@ -638,7 +670,7 @@
                 <TabItem Header="连续检测">
                     <DockPanel Margin="8">
                         <TextBlock x:Name="ContinuousYoloText" DockPanel.Dock="Top" Text="选择 YOLO 自动引擎并开始自动识别。"
-                                   TextWrapping="Wrap" Margin="0,0,0,8" Foreground="#617798" />
+                                   TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{StaticResource ThemeMutedBrush}" />
                         <DataGrid x:Name="ContinuousYoloGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="轨迹" Binding="{Binding TrackId}" Width="55" />
@@ -658,20 +690,20 @@
                 </DockPanel>
                 <ScrollViewer x:Name="HomePage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="36,32" MaxWidth="1120" HorizontalAlignment="Stretch">
-                        <TextBlock Text="首页" FontSize="14" Foreground="#7B889B" Margin="0,0,0,16" />
+                        <TextBlock Text="首页" FontSize="14" Foreground="{StaticResource ThemeHintBrush}" Margin="0,0,0,16" />
                         <TextBlock Text="{x:Static platform:PlatformInfo.Name}" FontSize="28" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock Text="统一管理工业应用模块，按需进入业务工作区。" Foreground="#7B889B" FontSize="14" Margin="0,12,0,26" TextWrapping="Wrap" />
+                        <TextBlock Text="统一管理工业应用模块，按需进入业务工作区。" Foreground="{StaticResource ThemeHintBrush}" FontSize="14" Margin="0,12,0,26" TextWrapping="Wrap" />
                         <TextBlock Text="应用模块" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,14" />
                         <ItemsControl x:Name="HomeModules" Margin="0,0,0,6">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type platform:ModuleEntry}">
-                                    <Border Background="#EAF1FF" CornerRadius="12" Padding="26" Margin="0,0,0,18">
+                                    <Border Background="{StaticResource ThemeAccentSoftBrush}" CornerRadius="12" Padding="26" Margin="0,0,0,18">
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB" FontSize="22" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource Accent}" FontSize="22" Margin="0,0,12,0" VerticalAlignment="Center" />
                                                 <TextBlock Text="{Binding Name}" FontSize="21" FontWeight="SemiBold" />
                                             </StackPanel>
-                                            <TextBlock Text="{Binding Description}" Foreground="#617798" Margin="0,12,0,18" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Description}" Foreground="{StaticResource ThemeMutedBrush}" Margin="0,12,0,18" TextWrapping="Wrap" />
                                             <WrapPanel>
                                                 <Button Content="进入模块" CommandParameter="{Binding Id}" Tag="&#xE768;" Style="{StaticResource PrimaryButton}" Click="ModuleNavigation_Click" Padding="18,11" Margin="0,0,10,8" />
                                                 <Button Content="打开产品图片" Tag="&#xE8E5;" Click="OpenFromHome_Click" Padding="18,11" Margin="0,0,0,8"
@@ -684,28 +716,28 @@
                         </ItemsControl>
                         <Grid Margin="0,0,0,24">
                             <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="18" /><ColumnDefinition /></Grid.ColumnDefinitions>
-                            <Border Background="White" CornerRadius="10" BorderBrush="#E1E7F0" BorderThickness="1" Padding="24">
+                            <Border Background="White" CornerRadius="10" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1" Padding="24">
                                 <StackPanel>
-                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB" FontSize="26" Margin="0,0,0,16" />
+                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource Accent}" FontSize="26" Margin="0,0,0,16" />
                                     <TextBlock Text="平台设置" FontSize="18" FontWeight="SemiBold" />
-                                    <TextBlock Text="统一进入设置，配置当前识别与分拣模块的运行参数。" Foreground="#7B889B" TextWrapping="Wrap" Margin="0,10,0,20" />
+                                    <TextBlock Text="统一进入设置，配置当前识别与分拣模块的运行参数。" Foreground="{StaticResource ThemeHintBrush}" TextWrapping="Wrap" Margin="0,10,0,20" />
                                     <Button Content="前往设置" Tag="&#xE72A;" Command="{x:Static local:UiCommands.Settings}" HorizontalAlignment="Left" />
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Column="2" Background="White" CornerRadius="10" BorderBrush="#E1E7F0" BorderThickness="1" Padding="24">
+                            <Border Grid.Column="2" Background="White" CornerRadius="10" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1" Padding="24">
                                 <StackPanel>
-                                    <TextBlock Text="&#xE897;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB" FontSize="26" Margin="0,0,0,16" />
+                                    <TextBlock Text="&#xE897;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource Accent}" FontSize="26" Margin="0,0,0,16" />
                                     <TextBlock Text="快速上手" FontSize="18" FontWeight="SemiBold" />
-                                    <TextBlock Text="了解图片导入、摄像头采样、目标检测和结果导出。" Foreground="#7B889B" TextWrapping="Wrap" Margin="0,10,0,20" />
+                                    <TextBlock Text="了解图片导入、摄像头采样、目标检测和结果导出。" Foreground="{StaticResource ThemeHintBrush}" TextWrapping="Wrap" Margin="0,10,0,20" />
                                     <Button Content="查看使用说明" Tag="&#xE8A5;" Command="{x:Static local:UiCommands.Help}" HorizontalAlignment="Left" />
                                 </StackPanel>
                             </Border>
                         </Grid>
-                        <Border Background="White" CornerRadius="10" Padding="24" BorderBrush="#E1E7F0" BorderThickness="1">
+                        <Border Background="White" CornerRadius="10" Padding="24" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1">
                             <StackPanel>
                                 <TextBlock Text="平台使用流程" FontSize="16" FontWeight="SemiBold" />
-                                <TextBlock Text="01  选择应用模块     →     02  配置模块参数     →     03  执行业务操作     →     04  查看与导出结果" Foreground="#7B889B" Margin="0,14,0,0" TextWrapping="Wrap" LineHeight="25" />
-                                <TextBlock Text="当前已接入识别与分拣系统；后续应用模块将集中显示在此首页与左侧导航。" Foreground="#8A98AB" Margin="0,12,0,0" TextWrapping="Wrap" />
+                                <TextBlock Text="01  选择应用模块     →     02  配置模块参数     →     03  执行业务操作     →     04  查看与导出结果" Foreground="{StaticResource ThemeHintBrush}" Margin="0,14,0,0" TextWrapping="Wrap" LineHeight="25" />
+                                <TextBlock Text="当前已接入识别与分拣系统；后续应用模块将集中显示在此首页与左侧导航。" Foreground="{StaticResource ThemeHintBrush}" Margin="0,12,0,0" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -713,38 +745,38 @@
                 <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="36,32" MaxWidth="900" HorizontalAlignment="Left">
                         <TextBlock Text="平台设置" FontSize="28" FontWeight="SemiBold" />
-                        <TextBlock Text="识别与分拣系统 · 选择一类参数，在独立弹窗中设置。保存生效，取消不应用。" Foreground="#7B889B" TextWrapping="Wrap" Margin="0,12,0,24" />
-                        <Border Background="White" CornerRadius="10" Padding="26" BorderBrush="#E1E7F0" BorderThickness="1">
+                        <TextBlock Text="识别与分拣系统 · 选择一类参数，在独立弹窗中设置。保存生效，取消不应用。" Foreground="{StaticResource ThemeHintBrush}" TextWrapping="Wrap" Margin="0,12,0,24" />
+                        <Border Background="White" CornerRadius="10" Padding="26" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1">
                             <StackPanel Width="600">
                                 <TextBlock Text="图像处理参数" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
                                 <Button Content="滤波设置…" Tag="&#xE71C;" Command="{x:Static local:UiCommands.FilterSettings}" HorizontalContentAlignment="Left" Margin="0,0,0,10" />
-                                <TextBlock Text="滤波类型、平滑核、微分核、高斯与双边 Sigma" Foreground="#7B889B" Margin="0,0,0,18" />
+                                <TextBlock Text="滤波类型、平滑核、微分核、高斯与双边 Sigma" Foreground="{StaticResource ThemeHintBrush}" Margin="0,0,0,18" />
                                 <Button Content="边缘检测设置…" Tag="&#xE7C5;" Command="{x:Static local:UiCommands.EdgeSettings}" HorizontalContentAlignment="Left" Margin="0,0,0,10" />
-                                <TextBlock Text="Canny 等算子、梯度阈值、边缘闭运算" Foreground="#7B889B" Margin="0,0,0,18" />
+                                <TextBlock Text="Canny 等算子、梯度阈值、边缘闭运算" Foreground="{StaticResource ThemeHintBrush}" Margin="0,0,0,18" />
                                 <Button Content="轮廓提取设置…" Tag="&#xE7EF;" Command="{x:Static local:UiCommands.ContourSettings}" HorizontalContentAlignment="Left" Margin="0,0,0,10" />
-                                <TextBlock Text="轮廓来源、灰度分割阈值、前景方向、最小面积" Foreground="#7B889B" Margin="0,0,0,18" />
+                                <TextBlock Text="轮廓来源、灰度分割阈值、前景方向、最小面积" Foreground="{StaticResource ThemeHintBrush}" Margin="0,0,0,18" />
                                 <Button Content="形态学设置…" Tag="&#xE8A7;" Command="{x:Static local:UiCommands.MorphologySettings}" HorizontalContentAlignment="Left" Margin="0,0,0,10" />
                                 <Button Content="模板匹配设置…" Tag="&#xE721;" Command="{x:Static local:UiCommands.MatchSettings}" HorizontalContentAlignment="Left" Margin="0,0,0,10" />
-                                <TextBlock Text="相机：使用采集菜单的“连接相机”。机器人地址、允许误差及采样频率仍在识别模块中配置。" TextWrapping="Wrap" Foreground="#7B889B" Margin="0,14,0,0" />
+                                <TextBlock Text="相机：使用采集菜单的“连接相机”。机器人地址、允许误差及采样频率仍在识别模块中配置。" TextWrapping="Wrap" Foreground="{StaticResource ThemeHintBrush}" Margin="0,14,0,0" />
                             </StackPanel>
                         </Border>
-                        <TextBlock x:Name="SettingsSaveStatus" Foreground="#2563EB" Margin="0,16,0,0" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SettingsSaveStatus" Foreground="{StaticResource Accent}" Margin="0,16,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                 </ScrollViewer>
                 <ScrollViewer x:Name="AboutPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="36,32" MaxWidth="900" HorizontalAlignment="Left">
                         <TextBlock Text="关于" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,24" />
-                        <Border Background="White" CornerRadius="12" Padding="32" BorderBrush="#E1E7F0" BorderThickness="1">
+                        <Border Background="White" CornerRadius="12" Padding="32" BorderBrush="{StaticResource ThemeBorderBrush}" BorderThickness="1">
                             <StackPanel>
                                 <TextBlock Text="{x:Static platform:PlatformInfo.Name}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <Border Background="#EFF6FF" CornerRadius="6" Padding="12,6" HorizontalAlignment="Left" Margin="0,14,0,0">
-                                    <TextBlock Text="{x:Static platform:PlatformInfo.VersionLabel}" Foreground="#2563EB" FontSize="14" FontWeight="SemiBold" AutomationProperties.Name="软件版本" />
+                                <Border Background="{StaticResource ThemeAccentSoftBrush}" CornerRadius="6" Padding="12,6" HorizontalAlignment="Left" Margin="0,14,0,0">
+                                    <TextBlock Text="{x:Static platform:PlatformInfo.VersionLabel}" Foreground="{StaticResource Accent}" FontSize="14" FontWeight="SemiBold" AutomationProperties.Name="软件版本" />
                                 </Border>
-                                <TextBlock Text="统一平台入口 · 独立业务模块 · 持续扩展" Foreground="#7B889B" Margin="0,12,0,24" />
+                                <TextBlock Text="统一平台入口 · 独立业务模块 · 持续扩展" Foreground="{StaticResource ThemeHintBrush}" Margin="0,12,0,24" />
                                 <TextBlock Text="平台目前接入“识别与分拣系统”模块，支持产品图像采集、检测分析和记录导出。后续业务模块通过统一入口接入。" TextWrapping="Wrap" LineHeight="26" />
                                 <Separator Margin="0,22" />
                                 <TextBlock Text="当前接入范围" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
-                                <TextBlock Text="当前识别模块支持产品类建档、自动采样识别和 TCP 产品类型报文。机器人端需按报文协议接收并执行分拣；三维场景与其他业务模块需后续扩展。" Foreground="#7B889B" TextWrapping="Wrap" LineHeight="26" />
+                                <TextBlock Text="当前识别模块支持产品类建档、自动采样识别和 TCP 产品类型报文。机器人端需按报文协议接收并执行分拣；三维场景与其他业务模块需后续扩展。" Foreground="{StaticResource ThemeHintBrush}" TextWrapping="Wrap" LineHeight="26" />
                                 <Button Content="使用说明" Tag="&#xE8A5;" Command="{x:Static local:UiCommands.Help}" HorizontalAlignment="Left" Margin="0,24,0,0" />
                             </StackPanel>
                         </Border>

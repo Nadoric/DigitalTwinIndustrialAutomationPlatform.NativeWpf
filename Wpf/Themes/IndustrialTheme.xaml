@@ -1,0 +1,202 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 浅蓝灰区分导航与工作区，青蓝用于操作重点和选中状态。 -->
+    <SolidColorBrush x:Key="ThemeCanvasBrush" Color="#F6F8FB" />
+    <SolidColorBrush x:Key="ThemeSurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ThemeSubtleBrush" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="ThemeInsetBrush" Color="#F2F6FA" />
+    <SolidColorBrush x:Key="ThemeBorderBrush" Color="#DBE5EE" />
+    <SolidColorBrush x:Key="ThemeTextBrush" Color="#203349" />
+    <SolidColorBrush x:Key="ThemeMutedBrush" Color="#5B7088" />
+    <SolidColorBrush x:Key="ThemeHintBrush" Color="#64778C" />
+    <SolidColorBrush x:Key="Accent" Color="#0E7490" />
+    <SolidColorBrush x:Key="ThemeAccentHoverBrush" Color="#0C627B" />
+    <SolidColorBrush x:Key="ThemeAccentPressedBrush" Color="#075267" />
+    <SolidColorBrush x:Key="ThemeAccentSoftBrush" Color="#EEF9FB" />
+    <SolidColorBrush x:Key="ThemeAccentSoftStrongBrush" Color="#E1F2F7" />
+    <SolidColorBrush x:Key="ThemeAccentBorderBrush" Color="#B6DCE6" />
+    <SolidColorBrush x:Key="ThemeOnAccentBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ThemeNavigationBrush" Color="#EBF3F9" />
+    <SolidColorBrush x:Key="ThemeNavigationHoverBrush" Color="#DFEDF6" />
+    <SolidColorBrush x:Key="ThemeNavigationSelectedBrush" Color="#D9EDF6" />
+    <SolidColorBrush x:Key="ThemeNavigationTextBrush" Color="#29465E" />
+    <SolidColorBrush x:Key="ThemeNavigationMutedBrush" Color="#516A81" />
+    <SolidColorBrush x:Key="ThemeNavigationAccentBrush" Color="#327D95" />
+    <SolidColorBrush x:Key="ThemeDisabledSurfaceBrush" Color="#F0F4F8" />
+    <SolidColorBrush x:Key="ThemeDisabledBorderBrush" Color="#E2E9F0" />
+    <SolidColorBrush x:Key="ThemeDisabledTextBrush" Color="#748295" />
+    <SolidColorBrush x:Key="ThemeErrorBrush" Color="#BE3F49" />
+
+    <!-- 系统菜单、文本选择与表格选择也使用同一强调色。 -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#0E7490" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.MenuHighlightBrushKey}" Color="#EEF9FB" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#E1F2F7" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#203349" />
+
+    <Style x:Key="ThemedButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource ThemeSurfaceBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource ThemeTextBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ThemeBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="12,7" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="ButtonSurface" CornerRadius="6"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ButtonSurface" Property="Background"
+                                    Value="{StaticResource ThemeAccentSoftBrush}" />
+                            <Setter TargetName="ButtonSurface" Property="BorderBrush"
+                                    Value="{StaticResource ThemeAccentBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="ButtonSurface" Property="Background"
+                                    Value="{StaticResource ThemeAccentSoftStrongBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="ButtonSurface" Property="BorderBrush"
+                                    Value="{StaticResource Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ButtonSurface" Property="Background"
+                                    Value="{StaticResource ThemeDisabledSurfaceBrush}" />
+                            <Setter TargetName="ButtonSurface" Property="BorderBrush"
+                                    Value="{StaticResource ThemeDisabledBorderBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource ThemeDisabledTextBrush}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Button" BasedOn="{StaticResource ThemedButton}" />
+
+    <Style x:Key="ThemedPrimaryButton" TargetType="Button" BasedOn="{StaticResource ThemedButton}">
+        <Setter Property="Background" Value="{StaticResource Accent}" />
+        <Setter Property="Foreground" Value="{StaticResource ThemeOnAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="PrimarySurface" CornerRadius="6"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PrimarySurface" Property="Background"
+                                    Value="{StaticResource ThemeAccentHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PrimarySurface" Property="Background"
+                                    Value="{StaticResource ThemeAccentPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="PrimarySurface" Property="BorderBrush"
+                                    Value="{StaticResource ThemeAccentBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PrimarySurface" Property="Background"
+                                    Value="{StaticResource ThemeDisabledSurfaceBrush}" />
+                            <Setter TargetName="PrimarySurface" Property="BorderBrush"
+                                    Value="{StaticResource ThemeDisabledBorderBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource ThemeDisabledTextBrush}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ThemedTextBox" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{StaticResource ThemeTextBrush}" />
+        <Setter Property="Background" Value="{StaticResource ThemeSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ThemeBorderBrush}" />
+        <Setter Property="CaretBrush" Value="{StaticResource Accent}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource Accent}" />
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{StaticResource ThemeDisabledSurfaceBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource ThemeDisabledTextBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="TextBox" BasedOn="{StaticResource ThemedTextBox}" />
+
+    <Style TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{StaticResource ThemeTextBrush}" />
+        <Setter Property="Background" Value="{StaticResource ThemeSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ThemeBorderBrush}" />
+        <Setter Property="Padding" Value="8,6" />
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{StaticResource ThemeDisabledTextBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="DataGrid">
+        <Setter Property="Background" Value="{StaticResource ThemeSurfaceBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource ThemeTextBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ThemeBorderBrush}" />
+        <Setter Property="RowBackground" Value="{StaticResource ThemeSurfaceBrush}" />
+        <Setter Property="AlternatingRowBackground" Value="{StaticResource ThemeSubtleBrush}" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource ThemeBorderBrush}" />
+        <Setter Property="VerticalGridLinesBrush" Value="{StaticResource ThemeBorderBrush}" />
+    </Style>
+
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="{StaticResource ThemeMutedBrush}" />
+        <Setter Property="Background" Value="{StaticResource ThemeSubtleBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ThemeBorderBrush}" />
+        <Setter Property="Padding" Value="11,7" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="TabSurface" CornerRadius="6,6,0,0" Margin="0,0,3,0"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1,1,1,0"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="TabSurface" Property="Background"
+                                    Value="{StaticResource ThemeAccentSoftBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="TabSurface" Property="Background"
+                                    Value="{StaticResource ThemeAccentSoftStrongBrush}" />
+                            <Setter TargetName="TabSurface" Property="BorderBrush"
+                                    Value="{StaticResource ThemeAccentBorderBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

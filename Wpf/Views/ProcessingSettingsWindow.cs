@@ -56,7 +56,7 @@ namespace DigitalTwinIndustrialAutomationPlatform.Views
             ShowInTaskbar = false;
             FontFamily = new FontFamily("Microsoft YaHei UI");
             FontSize = 13;
-            Background = new SolidColorBrush(Color.FromRgb(243, 245, 249));
+            SetResourceReference(BackgroundProperty, "ThemeCanvasBrush");
             var root = new DockPanel { Margin = new Thickness(24) };
             Content = root;
             var header = new StackPanel { Margin = new Thickness(0, 0, 0, 18) };
@@ -78,9 +78,10 @@ namespace DigitalTwinIndustrialAutomationPlatform.Views
                 Content = "保存设置",
                 IsDefault = true,
                 Padding = new Thickness(18, 9, 18, 9),
-                Background = new SolidColorBrush(Color.FromRgb(37, 99, 235)),
+                Background = new SolidColorBrush(Color.FromRgb(14, 116, 144)),
                 Foreground = Brushes.White
             };
+            save.SetResourceReference(StyleProperty, "ThemedPrimaryButton");
             var cancel = new Button {
                 Content = "取消",
                 IsCancel = true,

@@ -1,9 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <title>数字孪生工业自动化控制平台</title>
-  <rect x="8" y="8" width="240" height="240" rx="54" fill="#2563EB"/>
-  <path d="M128 48 202 91 128 134 54 91Z" fill="#38BDF8"/>
-  <g fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M128 48 202 91V167L128 210 54 167V91Z"/>
-    <path d="M54 91 128 134 202 91M128 134V210"/>
-  </g>
+    <title>数字孪生工业自动化控制平台</title>
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#18354D"/>
+    <path d="M100 37V65 M156 37V65 M100 191V219 M156 191V219
+             M37 100H65 M37 156H65 M191 100H219 M191 156H219"
+          fill="none" stroke="#7EDCE9" stroke-width="14" stroke-linecap="round"/>
+    <rect x="63" y="63" width="130" height="130" rx="19"
+          fill="#224B62" stroke="#E0F7FC" stroke-width="12"/>
+    <path d="M128 87 163 107V149L128 169 93 149V107Z
+             M128 111A17 17 0 1 0 128 145A17 17 0 1 0 128 111Z"
+          fill="#7EDCE9" fill-rule="evenodd"/>
 </svg>
